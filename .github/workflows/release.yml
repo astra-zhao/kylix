@@ -252,7 +252,24 @@ jobs:
           KYLIX_MINGW_ROOT="$root" ./kylix build --backend=llvm \
             --target=windows/amd64 \
             -o hello.exe examples/complete-tutorial/01_basics/example01_hello.klx
-          file hello.exe | grep -q "PE32+ executable (console) x86-64"
+          # file(1) descriptions differ across runner images. Check PE fields.
+          python3 - <<'PY'
+          from pathlib import Path
+          import struct
+
+          data = Path("hello.exe").read_bytes()
+          pe = struct.unpack_from("<I", data, 0x3c)[0]
+          if data[:2] != b"MZ" or data[pe:pe+4] != b"PE\0\0":
+              raise SystemExit("missing PE signature")
+          machine, _, _, _, _, size, flags = struct.unpack_from("<HHIIIHH", data, pe+4)
+          optional = pe + 24
+          if size < 70 or optional + size > len(data):
+              raise SystemExit("truncated PE optional header")
+          magic = struct.unpack_from("<H", data, optional)[0]
+          subsystem = struct.unpack_from("<H", data, optional+68)[0]
+          if (machine, magic, subsystem) != (0x8664, 0x20b, 3) or not flags & 2 or flags & 0x2000:
+              raise SystemExit(f"expected x86-64 PE32+ console executable, got {machine=:x} {magic=:x} {subsystem=} {flags=:x}")
+          PY
           echo "cross .exe smoke OK"
 
   admin:
@@ -262,7 +279,7 @@ jobs:
       matrix:
         target:
           - { os: linux,  arch: amd64, runner: ubuntu-latest }
-          - { os: darwin, arch: arm64, runner: macos-14 }
+          - { os: darwin, arch: arm64, runner: macos-15 }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
