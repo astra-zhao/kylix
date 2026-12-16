@@ -4,7 +4,9 @@ Kylix 是现代 Pascal → Go 转译器。编译器用 Go 编写，生成 Go 代
 
 **重要：始终用中文回答用户，不论用户用什么语言提问，回复一律使用中文。**
 
-## 当前状态：v0.16.0 已发布（2026-10-11）；下一步 1.0.0（正式版 gate）
+## 当前状态：v0.17.0-dev 开发中，最新发布版为 v0.16.0
+
+- [v0.17.0 开发记录](docs/v0.17.0.md) — 修复相邻注释、截断输入诊断、标准库符号解析、自举退出码和桌面 LLVM 链接依赖。
 
 - v0.16.0（2026-10-11 发布，CLI `0.16.0`）：**移动端开发体验**——(1) **`kylix mobile`**：`doctor` / `check` / `serve` / `build android amd64|arm64` / `build ios simulator|device`。`apps/vocab` 的 `.sh` 调用这些子命令。指南 [docs/MOBILE_COMMANDS.md](docs/MOBILE_COMMANDS.md)、零基础教程 [docs/MOBILE_TUTORIAL_CN.md](docs/MOBILE_TUTORIAL_CN.md)。(2) **NDK 钉死**：非空 `ANDROID_NDK_HOME` 是唯一探测路径，不再落到有效的 `ANDROID_NDK_ROOT`；报错含试过的路径和 `linux-x86_64` 这类预编译目录名。(3) **中间文件与 iOS 主机**：`.ll`/`.o` 不留在 `apps/vocab` 旁边；非 macOS 的 iOS 目标在写出 `.a` 之前失败，并写明 macOS、完整 Xcode、`xcodegen`。(4) **CI**：`mobile-android` 跑 doctor/check/两种 Android ABI/iOS 拒绝；`llvm-windows` 检查 WSL 提示；`mobile-ios` 多编一份 vocab 模拟器 `.a`。模拟器点击仍是手工步骤。AES/PBKDF2、httpclient、libpq 在移动端仍拒绝。验收记录 [docs/MOBILE_DX.md](docs/MOBILE_DX.md)。
 

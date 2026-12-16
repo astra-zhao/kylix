@@ -651,6 +651,8 @@ func compileASTWithOpts(prog *ast.Program, srcFile, outBin string, llvmPaths *LL
 		if targetOS == "darwin" {
 			switch lib {
 			case "-lcrypto":
+				// OpenSSL 3 may be keg-only, with no unversioned opt/openssl.
+				appendHomebrewLib(&clangArgs, "openssl@3")
 				appendHomebrewLib(&clangArgs, "openssl")
 			case "-lpq":
 				appendHomebrewLib(&clangArgs, "libpq")

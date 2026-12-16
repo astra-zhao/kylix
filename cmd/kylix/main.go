@@ -7,7 +7,7 @@ import (
 	"os"
 )
 
-const Version = "0.16.0"
+const Version = "0.17.0-dev"
 
 func main() {
 	if len(os.Args) < 2 {

@@ -280,3 +280,9 @@ func (g *Generator) writeArgList(args []ast.Expression) {
 		g.generateExpression(arg)
 	}
 }
+
+// HasStdlibModule and StdlibExports share the code generator's dispatch
+// table with the project checker without exposing mutable module maps.
+func HasStdlibModule(module string) bool { return stdlibModuleFuncs[module] != nil }
+
+func StdlibExports(module, name string) bool { return stdlibModuleFuncs[module][name] }

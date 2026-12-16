@@ -40,6 +40,9 @@ jobs:
       - name: Build CLI
         run: go build -o kylix ./cmd/kylix/
 
+      - name: Check tutorial programs with their units
+        run: bash scripts/check_tutorials.sh ./kylix
+
       - name: Test stdlib (Kylix-level)
         run: |
           ./kylix test stdlib/src/strutil_test.klx
@@ -385,14 +388,14 @@ jobs:
           # -no-pie: llc emits the Static relocation model; Ubuntu clang links
           # PIE by default → "failed to set dynamic section sizes: bad value"
           # (same fix as release.yml's bootstrap smoke).
-          libs="-lm"
-          grep -q "@__kylix_crypto_\|@EVP_\|@SHA256\|@MD5\|@PKCS5" fp1.ll && libs="$libs -lcrypto" || true
-          grep -q "@sqlite3_" fp1.ll && libs="$libs -lsqlite3" || true
-          grep -q "@curl_" fp1.ll && libs="$libs -lcurl" || true
-          clang fp1.o -no-pie -o gen2 $libs
+          # Embedded stdlib IR is data. The compiler itself only needs libm.
+          clang fp1.o -no-pie -o gen2 -lm
           # gen2 emits IR for the same sources — must be byte-identical
           ./gen2 --emit-llvm $FILES > fp2.ll
           cmp fp1.ll fp2.ll && echo "self-reproduction IR fixpoint OK (gen1 ≡ gen2)"
+
+      - name: Compare host and bootstrap frontend behavior
+        run: bash scripts/test_frontend_parity.sh ./kylix ./gen2
 
   admin-e2e-pg:
     name: KylixAdmin E2E (postgres dialect)

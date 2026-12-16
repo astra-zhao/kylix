@@ -87,6 +87,8 @@ func (p *Parser) parseBlockStatement() *ast.BlockStatement {
 
 	if p.curTokenIs(token.END) {
 		p.nextToken()
+	} else if p.curTokenIs(token.EOF) && len(p.errors) == 0 {
+		p.errors = append(p.errors, fmt.Sprintf("expected end for begin (line %d, column %d)", block.Token.Line, block.Token.Column))
 	}
 	return block
 }

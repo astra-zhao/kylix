@@ -4,7 +4,7 @@
 
 你不需要会 Pascal，也不需要先读编译器内部。会把命令复制到终端、会看终端里打出来的字，就可以开始。
 
-当前版本是 **v0.16.0**（2026-10-11）。`./kylix version` 打印 `Kylix 0.16.0`。命令的逐项说明在 [MOBILE_COMMANDS.md](MOBILE_COMMANDS.md)。
+以下记录基于 **v0.16.0**（2026-10-11）。当前开发版从源码构建后显示 `Kylix 0.17.0-dev`。发布版的 `./kylix version` 打印 `Kylix 0.16.0`。命令的逐项说明在 [MOBILE_COMMANDS.md](MOBILE_COMMANDS.md)。
 
 主练习是 `apps/vocab/`。登录和 Notes 是另一套示例，放在文末的进阶里，只告诉你去哪看，不在这里重做。
 
@@ -316,7 +316,7 @@ NDK 还没装也可以跑。没装时最后一行仍是 ready，第 4 章不需�
 
 ### 这一章做完时
 
-- [ ] `./kylix version` 打印 `Kylix 0.16.0`
+- [ ] `./kylix version` 与所选源码版本一致（发布版 `0.16.0` 或开发版 `0.17.0-dev`）
 - [ ] `./kylix mobile doctor` 的最后一行是 `vocab tools are ready`
 
 ---

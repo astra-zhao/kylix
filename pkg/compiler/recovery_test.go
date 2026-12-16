@@ -113,3 +113,18 @@ end.`)
 		}
 	}
 }
+
+func TestTruncatedSource(t *testing.T) {
+	for _, tc := range []struct{ src, msg string }{
+		{"begin\n  'abc", "unterminated string"},
+		{"begin\n  \"abc", "unterminated string"},
+		{"begin\n  $\"abc", "unterminated interpolated string"},
+		{"begin end.\n  (*abc", "unterminated block comment"},
+		{"program P;\n  begin WriteLn(1);", "expected end"},
+	} {
+		r := compileTC(t, tc.src)
+		if r.Success || !hasDiag(r, tc.msg) || r.Diagnostics[0].Line != 2 || r.Diagnostics[0].Column != 3 {
+			t.Errorf("%q: expected %q at 2:3, got %+v", tc.src, tc.msg, r.Diagnostics)
+		}
+	}
+}

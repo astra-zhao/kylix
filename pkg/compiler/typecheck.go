@@ -12,6 +12,7 @@ package compiler
 import (
 	"fmt"
 	"kylix/ast"
+	"kylix/generator"
 	"kylix/pkg/i18n"
 	"kylix/token"
 	"strings"
@@ -50,11 +51,12 @@ func TypeCheck(program *ast.Program, sourceFile string) []TypeDiagnostic {
 // ── checker ───────────────────────────────────────────────────────────────────
 
 type checker struct {
-	file    string
-	diags   []TypeDiagnostic
-	funcs   map[string]*ast.FunctionDecl // globally declared functions
-	types   map[string]string            // globally declared variable types
-	aliases map[string]string            // type alias name → underlying type name
+	usedModules []string
+	file        string
+	diags       []TypeDiagnostic
+	funcs       map[string]*ast.FunctionDecl // globally declared functions
+	types       map[string]string            // globally declared variable types
+	aliases     map[string]string            // type alias name → underlying type name
 	// strictFunctionCalls reports calls to undeclared functions. Enabled in
 	// project-level (CheckProject) mode where all cross-unit symbols are merged
 	// up-front. Disabled in single-file (CompileFile) mode to avoid false
@@ -291,7 +293,7 @@ func (c *checker) globalScope() map[string]string {
 	}
 	// Built-in identifiers
 	for _, bi := range []string{
-		"WriteLn", "Write", "ReadLn", "Read",
+		"WriteLn", "Write", "ReadLn", "Read", "Halt", "StrToInt64", "error", "ErrorStr", "append",
 		"Length", "SetLength", "Append", "Copy",
 		"Ord", "Chr", "Succ", "Pred",
 		"Inc", "Dec", "Abs", "Sqr", "Sqrt",
@@ -468,6 +470,11 @@ func (c *checker) checkCall(call *ast.CallExpression, scope map[string]string) {
 	if c.strictFunctionCalls {
 		if _, known := c.funcs[name]; !known {
 			if _, inScope := scope[name]; !inScope {
+				for _, module := range c.usedModules {
+					if generator.StdlibExports(module, name) {
+						return
+					}
+				}
 				hint := ""
 				candidates := scopeKeys(scope)
 				for fn := range c.funcs {

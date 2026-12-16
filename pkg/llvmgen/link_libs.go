@@ -8,7 +8,7 @@ import (
 )
 
 // stdlibLinkPlan is the system-library decision for one IR module.
-// Desktop targets keep the historical -lcrypto/-lpq/-lsqlite3/-lcurl scan.
+// Desktop targets link libraries referenced by executable IR.
 // android and ios do not link those desktop libraries.
 type stdlibLinkPlan struct {
 	Libs               []string
@@ -27,27 +27,40 @@ func planStdlibLibs(targetOS, ir string) (stdlibLinkPlan, error) {
 	case "android", "ios":
 		return planMobileLibs(targetOS, ir)
 	default:
-		plan.Libs = desktopStdlibLibs(targetOS, ir)
+		plan.Libs = desktopStdlibLibs(ir)
 		return plan, nil
 	}
 }
 
-// desktopStdlibLibs is the pre-v0.15 scan for linux and darwin. ios is not
-// handled here (it used to fall into this scan and skip only -lcurl).
-func desktopStdlibLibs(targetOS, ir string) []string {
+// The bootstrap embeds entire IR modules as string constants. Neither
+// these strings nor unused declarations introduce native dependencies.
+func desktopStdlibLibs(ir string) []string {
+	var crypto, postgres, sqlite, curl bool
+	for line := range strings.Lines(ir) {
+		line = strings.TrimSpace(line)
+		if line == "" || line[0] == '@' || line[0] == ';' || strings.HasPrefix(line, "declare ") {
+			continue
+		}
+		line, _, _ = strings.Cut(line, ";")
+		if !strings.Contains(line, "@") {
+			continue
+		}
+		crypto = crypto || strings.Contains(line, "@__kylix_crypto_") || irCallsOpenSSL(line) || strings.Contains(line, "@SHA1(")
+		postgres = postgres || strings.Contains(line, "@__kylix_db_pg_")
+		sqlite = sqlite || strings.Contains(line, "@sqlite3_")
+		curl = curl || strings.Contains(line, "@curl_")
+	}
 	var libs []string
-	if strings.Contains(ir, "@__kylix_crypto_") || (targetOS == "darwin" && strings.Contains(ir, "@SHA1")) {
+	if crypto {
 		libs = append(libs, "-lcrypto")
 	}
-	if strings.Contains(ir, "@__kylix_db_pg_") {
+	if postgres {
 		libs = append(libs, "-lpq")
 	}
-	// @__kylix_db_pg_ also contains the substring @__kylix_db_, so a postgres
-	// program links sqlite as well. That is the existing desktop behavior.
-	if strings.Contains(ir, "@__kylix_db_") || (targetOS == "darwin" && strings.Contains(ir, "@sqlite3_")) {
+	if sqlite {
 		libs = append(libs, "-lsqlite3")
 	}
-	if targetOS != "ios" && (strings.Contains(ir, "@__kylix_httpclient_") || (targetOS == "darwin" && strings.Contains(ir, "@curl_easy_"))) {
+	if curl {
 		libs = append(libs, "-lcurl")
 	}
 	return libs

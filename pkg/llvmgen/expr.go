@@ -714,6 +714,24 @@ func (g *Generator) emitCall(e *ast.CallExpression) (string, string, error) {
 		funcName = ident.Value
 	}
 
+	// Halt terminates the process, unlike Pascal Exit (return).
+	if funcName == "Halt" {
+		if len(e.Arguments) != 1 {
+			return "", "", fmt.Errorf("Halt expects one integer exit code")
+		}
+		v, typ, err := g.emitExpr(e.Arguments[0])
+		if err != nil {
+			return "", "", err
+		}
+		if typ != "i64" {
+			return "", "", fmt.Errorf("Halt expects an integer exit code")
+		}
+		code := g.tmp()
+		g.line(fmt.Sprintf("  %s = trunc i64 %s to i32", code, v))
+		g.line(fmt.Sprintf("  call void @exit(i32 %s)", code))
+		return "0", "void", nil
+	}
+
 	// v0.5.4: Ord(s) builtin — return the ASCII code of the first char (0 if empty).
 	if funcName == "Ord" && len(e.Arguments) == 1 {
 		s, _, err := g.emitExpr(e.Arguments[0])

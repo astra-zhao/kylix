@@ -46,16 +46,16 @@ func (l *Lexer) peekChar() byte {
 func (l *Lexer) NextToken() token.Token {
 	var tok token.Token
 
-	// Loop to handle consecutive comments and whitespace
 	for {
 		l.skipWhitespace()
-		before := l.ch
-		l.skipComments()
-		if l.ch == before {
-			break // No comment was skipped, we're done
+		start := l.position
+		if bad := l.skipComments(); bad != nil {
+			return *bad
+		}
+		if start == l.position {
+			break
 		}
 	}
-	l.skipWhitespace()
 
 	tok.Line = l.line
 	tok.Column = l.column
@@ -138,28 +138,12 @@ func (l *Lexer) NextToken() token.Token {
 		tok = l.newToken(token.LBRACKET, string(l.ch))
 	case ']':
 		tok = l.newToken(token.RBRACKET, string(l.ch))
-	case '\'':
-		// Single-quoted string. If it contains '${' it is an interpolated
-		// string; otherwise a plain literal. This mirrors `$"..."` syntax
-		// but lets users write `'Hello ${name}'` without the `$` prefix.
-		s := l.readSingleQuotedString()
-		if strings.Contains(s, "${") {
-			tok.Type = token.STRING_INTERPOLATION
-		} else {
-			tok.Type = token.STRING
-		}
-		tok.Literal = s
-		return tok
-	case '"':
-		tok.Type = token.STRING
-		tok.Literal = l.readString()
-		return tok
+	case '\'', '"':
+		return l.readQuoted(tok, false)
 	case '$':
 		if l.peekChar() == '"' {
-			l.readChar() // skip $
-			tok.Type = token.STRING_INTERPOLATION
-			tok.Literal = l.readInterpolatedString()
-			return tok
+			l.readChar()
+			return l.readQuoted(tok, true)
 		}
 		tok = l.newToken(token.ILLEGAL, string(l.ch))
 	case 0:
@@ -195,7 +179,7 @@ func (l *Lexer) skipWhitespace() {
 	}
 }
 
-func (l *Lexer) skipComments() {
+func (l *Lexer) skipComments() *token.Token {
 	// Handle // line comments
 	if l.ch == '/' && l.peekChar() == '/' {
 		for l.ch != '\n' && l.ch != 0 {
@@ -204,16 +188,19 @@ func (l *Lexer) skipComments() {
 	}
 	// Handle (* block comments *)
 	if l.ch == '(' && l.peekChar() == '*' {
+		line, column := l.line, l.column
 		l.readChar()
 		l.readChar()
 		for !(l.ch == '*' && l.peekChar() == ')') && l.ch != 0 {
 			l.readChar()
 		}
-		if l.ch == '*' {
-			l.readChar()
-			l.readChar()
+		if l.ch == 0 {
+			return &token.Token{Type: token.ILLEGAL, Literal: "unterminated block comment", Line: line, Column: column}
 		}
+		l.readChar()
+		l.readChar()
 	}
+	return nil
 }
 
 func (l *Lexer) readIdentifier() string {
@@ -245,47 +232,35 @@ func (l *Lexer) readNumber() token.Token {
 	return token.Token{Type: tokType, Literal: l.input[position:l.position], Line: line, Column: column}
 }
 
-func (l *Lexer) readString() string {
-	l.readChar() // skip opening "
-	position := l.position
-	for l.ch != '"' && l.ch != 0 {
-		l.readChar()
-	}
-	str := l.input[position:l.position]
-	l.readChar() // skip closing "
-	return str
-}
-
-func (l *Lexer) readInterpolatedString() string {
-	l.readChar() // skip opening "
-	position := l.position
-	braceDepth := 0
-
+func (l *Lexer) readQuoted(tok token.Token, interpolated bool) token.Token {
+	quote := l.ch
+	l.readChar()
+	start, depth := l.position, 0
 	for l.ch != 0 {
-		if l.ch == '{' {
-			braceDepth++
-		} else if l.ch == '}' {
-			braceDepth--
-		} else if l.ch == '"' && braceDepth == 0 {
-			break
+		if l.ch == quote && depth == 0 {
+			tok.Literal = l.input[start:l.position]
+			tok.Type = token.STRING
+			if interpolated || (quote == '\'' && strings.Contains(tok.Literal, "${")) {
+				tok.Type = token.STRING_INTERPOLATION
+			}
+			l.readChar()
+			return tok
+		}
+		if interpolated {
+			if l.ch == '{' {
+				depth++
+			} else if l.ch == '}' && depth > 0 {
+				depth--
+			}
 		}
 		l.readChar()
 	}
-
-	str := l.input[position:l.position]
-	l.readChar() // skip closing "
-	return str
-}
-
-func (l *Lexer) readSingleQuotedString() string {
-	l.readChar() // skip opening '
-	position := l.position
-	for l.ch != '\'' && l.ch != 0 {
-		l.readChar()
+	tok.Type = token.ILLEGAL
+	tok.Literal = "unterminated string"
+	if interpolated {
+		tok.Literal = "unterminated interpolated string"
 	}
-	str := l.input[position:l.position]
-	l.readChar() // skip closing '
-	return str
+	return tok
 }
 
 func isLetter(ch byte) bool {

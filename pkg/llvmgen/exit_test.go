@@ -138,3 +138,10 @@ end.`)
 		t.Errorf("expected Exit to emit a `br label` to the exit block\nIR:\n%s", ir)
 	}
 }
+
+func TestHaltExitsProcess(t *testing.T) {
+	ir := generateIR(t, "program P; begin Halt(7); end.")
+	if !strings.Contains(ir, "trunc i64 ") || !strings.Contains(ir, "call void @exit(i32 %") {
+		t.Fatal("Halt must pass the exit code to libc exit")
+	}
+}

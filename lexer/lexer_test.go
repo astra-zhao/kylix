@@ -172,3 +172,12 @@ func TestNextToken_LineColumn(t *testing.T) {
 		t.Errorf("expected line=3 col=1, got line=%d col=%d", tok.Line, tok.Column)
 	}
 }
+
+func TestAdjacentComments(t *testing.T) {
+	l := New("(*a*)(*b*)//c\n(*d*)(42)")
+	for _, want := range []token.TokenType{token.LPAREN, token.INT, token.RPAREN, token.EOF, token.EOF} {
+		if got := l.NextToken(); got.Type != want {
+			t.Fatalf("expected %s, got %+v", want, got)
+		}
+	}
+}

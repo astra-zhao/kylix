@@ -13,6 +13,7 @@ type
     Ch: String;
     Line: Integer;
     Column: Integer;
+    Unterminated: Boolean;
   end;
 
 function NewLexer(input: String): TLexer;
@@ -23,6 +24,7 @@ begin
   lex.Position := 0;
   lex.ReadPosition := 0;
   lex.Ch := '';
+  lex.Unterminated := false;
   lex.Line := 1;
   lex.Column := 0;
   lex.ReadChar();
@@ -109,7 +111,9 @@ begin
       begin
         self.ReadChar();
         self.ReadChar();
-      end;
+      end
+      else
+        self.Unterminated := true;
     end;
 end;
 
@@ -159,7 +163,10 @@ begin
   while (self.Ch <> '"') and (self.Ch <> '') do
     self.ReadChar();
   result := self.Input[startPos:self.Position];
-  self.ReadChar(); // skip closing "
+  if self.Ch = '' then
+    self.Unterminated := true
+  else
+    self.ReadChar(); // skip closing "
 end;
 
 function TLexer.ReadSingleQuotedString(): String;
@@ -170,7 +177,10 @@ begin
   while (Ord(self.Ch) <> 39) and (self.Ch <> '') do
     self.ReadChar();
   result := self.Input[startPos:self.Position];
-  self.ReadChar(); // skip closing '
+  if self.Ch = '' then
+    self.Unterminated := true
+  else
+    self.ReadChar(); // skip closing '
 end;
 
 function TLexer.ReadInterpolatedString(): String;
@@ -187,7 +197,7 @@ begin
   begin
     if self.Ch = '{' then
       braceDepth := braceDepth + 1
-    else if self.Ch = '}' then
+    else if (self.Ch = '}') and (braceDepth > 0) then
       braceDepth := braceDepth - 1
     else if (self.Ch = '"') and (braceDepth = 0) then
       done := true;
@@ -197,25 +207,38 @@ begin
   end;
 
   result := self.Input[startPos:self.Position];
-  self.ReadChar(); // skip closing "
+  if self.Ch = '' then
+    self.Unterminated := true
+  else
+    self.ReadChar(); // skip closing "
 end;
 
 function TLexer.NextToken(): TToken;
 var tok: TToken;
-var before: String;
+var before: Integer;
 var nextCh: String;
 var skipRead: Boolean;
 begin
   InitKeywords();
   skipRead := false;
+  self.Unterminated := false;
 
   // Loop to handle consecutive comments and whitespace
   while true do
   begin
     self.SkipWhitespace();
-    before := self.Ch;
+    before := self.Position;
+    tok.Line := self.Line;
+    tok.Column := self.Column;
     self.SkipComments();
-    if self.Ch = before then
+    if self.Unterminated then
+    begin
+      tok.TokenType := tkIllegal;
+      tok.Literal := 'unterminated block comment';
+      result := tok;
+      exit;
+    end;
+    if self.Position = before then
       break;
   end;
   self.SkipWhitespace();
@@ -320,7 +343,7 @@ begin
     tok := self.NewToken(tkRParen, ')')
   else if self.Ch = '{' then
     tok := self.NewToken(tkLBrace, '{')
-  else if self.Ch = '}' then
+  else if (self.Ch = '}') and (braceDepth > 0) then
     tok := self.NewToken(tkRBrace, '}')
   else if self.Ch = '[' then
     tok := self.NewToken(tkLBracket, '[')
@@ -369,6 +392,14 @@ begin
   else
     tok := self.NewToken(tkIllegal, self.Ch);
 
+  if self.Unterminated then
+  begin
+    if tok.TokenType = tkStringInterp then
+      tok.Literal := 'unterminated interpolated string'
+    else
+      tok.Literal := 'unterminated string';
+    tok.TokenType := tkIllegal;
+  end;
   if skipRead = false then
     self.ReadChar();
   result := tok;

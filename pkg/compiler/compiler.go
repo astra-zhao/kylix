@@ -311,13 +311,9 @@ func CheckProject(files []string) (*Result, error) {
 // isStdlibUnit reports whether a uses-clause name refers to a known stdlib module
 // rather than a project-local unit. Stdlib modules don't need .klx files in the project.
 func isStdlibUnit(name string) bool {
-	stdlib := map[string]bool{
-		"web": true, "container": true, "config": true, "middleware": true,
-		"validation": true, "orm": true, "template": true, "autoconfig": true,
-		"sysutil": true, "jsonutil": true, "datetime": true, "regex": true,
-		"strutil": true, "mathutil": true, // Phase 1 Kylix stdlib
-	}
-	return stdlib[name]
+	// Preserve the legacy pure Kylix unit names. Their functions still
+	// require the actual source unit in the compilation batch.
+	return generator.HasStdlibModule(name) || name == "template" || name == "strutil" || name == "mathutil"
 }
 
 // typeCheckWithExternals runs the type checker but pre-seeds the symbol scope
@@ -326,6 +322,7 @@ func isStdlibUnit(name string) bool {
 func typeCheckWithExternals(program *ast.Program, sourceFile string, externals map[string]bool) []TypeDiagnostic {
 	c := &checker{
 		file:                sourceFile,
+		usedModules:         program.Uses,
 		strictFunctionCalls: true, // project-mode: report undeclared function calls
 		funcs:               make(map[string]*ast.FunctionDecl),
 		types:               make(map[string]string),

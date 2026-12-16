@@ -10,7 +10,7 @@
 
 Kylix 是一个现代化的 Pascal 编译器：默认把 Kylix 源码转译为可读的 Go 代码（`go build` 编译运行）；也可以通过 **LLVM 原生后端**（`--backend=llvm`）直接产出 LLVM IR 并链接为原生二进制——**运行时完全不依赖 Go 工具链**。它结合了 Pascal 的清晰性和简洁性，同时添加了现代语言特性，并配备完整的 IDE 工具链、编辑器集成与无 Go 自举闭环。
 
-**当前版本**：v0.16.0 已发布（2026-10-11）；CLI 报 0.16.0；下一站 1.0.0
+**当前版本**：v0.17.0-dev 开发中，最新发布版为 v0.16.0。见[验证记录](docs/v0.17.0.md)。
 
 **项目地址**：https://github.com/astra-zhao/kylix
 
@@ -229,7 +229,7 @@ cd jetbrains-plugin && ./gradlew buildPlugin
 | [docs/GETTING_STARTED_CN.md](docs/GETTING_STARTED_CN.md) | 快速入门（中文） |
 | [docs/TUTORIAL_FOR_BEGINNERS_CN.md](docs/TUTORIAL_FOR_BEGINNERS_CN.md) | 小白友好入门教程（由浅入深 + ASCII 图解） |
 | [docs/MOBILE_TUTORIAL_CN.md](docs/MOBILE_TUTORIAL_CN.md) | 用 Kylix 做 Android / iOS 的零基础教程（`kylix mobile` 四条命令、真实输出、排错；登录见进阶） |
-| [docs/MOBILE_COMMANDS.md](docs/MOBILE_COMMANDS.md) | `kylix mobile` doctor/check/serve/build（v0.16.0，`kylix version` 为 0.16.0） |
+| [docs/MOBILE_COMMANDS.md](docs/MOBILE_COMMANDS.md) | `kylix mobile` doctor/check/serve/build（v0.16.0 引入） |
 | [docs/MOBILE_DX.md](docs/MOBILE_DX.md) | v0.16.0 验收记录：移动端少步骤、报错可读 |
 | [examples/complete-tutorial/](examples/complete-tutorial/) | 完整教程（25 章节 56 编号示例，README_CN.md 中文） |
 | [docs/KYLIX_IDE_USER_MANUAL.md](docs/KYLIX_IDE_USER_MANUAL.md) | IDE 工具使用手册 |

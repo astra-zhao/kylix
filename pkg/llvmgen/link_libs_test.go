@@ -19,23 +19,26 @@ func TestPlanStdlibLibs_DesktopCrypto(t *testing.T) {
 	}
 }
 
-func TestPlanStdlibLibs_DarwinDeclaresSqlite(t *testing.T) {
-	// Darwin links -lsqlite3 whenever the always-emitted sqlite declare is
-	// present. Linux does not.
-	ir := "declare i32 @sqlite3_open(ptr noundef, ptr noundef)\n"
-	darwin, err := planStdlibLibs("darwin", ir)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if strings.Join(darwin.Libs, " ") != "-lsqlite3" {
-		t.Fatalf("darwin libs = %v", darwin.Libs)
-	}
-	linux, err := planStdlibLibs("linux", ir)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if len(linux.Libs) != 0 {
-		t.Fatalf("linux libs = %v, want none", linux.Libs)
+func TestDesktopLinkDependencies(t *testing.T) {
+	const embedded = `@.str = private constant [42 x i8] c"call ptr @__kylix_crypto_Sha256 @curl_easy_init @sqlite3_open @__kylix_db_pg_open"
+declare ptr @SHA256(ptr, i64, ptr)
+declare i32 @sqlite3_open(ptr, ptr)
+declare ptr @curl_easy_init()
+; call ptr @EVP_fake()
+`
+	for _, os := range []string{"linux", "darwin"} {
+		for _, tc := range []struct{ ir, want string }{
+			{"", ""},
+			{"%x = call ptr @SHA256(ptr %s, i64 1, ptr %o)", "-lcrypto"},
+			{"%x = call ptr @curl_easy_init()", "-lcurl"},
+			{"%x = call i32 @sqlite3_open(ptr %s, ptr %p)", "-lsqlite3"},
+			{"%x = call ptr @__kylix_db_pg_open(ptr %dsn)", "-lpq"},
+		} {
+			got, err := planStdlibLibs(os, embedded+tc.ir)
+			if err != nil || strings.Join(got.Libs, " ") != tc.want {
+				t.Errorf("%s %q: got %v, %v; want %q", os, tc.ir, got.Libs, err, tc.want)
+			}
+		}
 	}
 }
 

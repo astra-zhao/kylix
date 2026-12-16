@@ -10,6 +10,8 @@ Kylix is a modern reimagining of Pascal, designed to compile to Go or to native 
 
 > 🌐 **Official Website**: [https://kylix.top](https://kylix.top) — interactive docs, live examples, and the full feature showcase.
 >
+> **[v0.17.0-dev](docs/v0.17.0.md)** (unreleased) fixes adjacent comments, incomplete input diagnostics, standard library lookup, bootstrap exit codes and desktop LLVM library selection.
+
 > 🚀 **v0.16.0**: **`kylix mobile` for the flashcard example.** `doctor`, `check`, `serve`, and `build android amd64|arm64` / `build ios simulator|device` wrap `apps/vocab`. A wrong `ANDROID_NDK_HOME` does not fall through to `ANDROID_NDK_ROOT`. On a non-macOS host, iOS targets fail before a `.a` is written and name macOS, a full Xcode, and `xcodegen`. CI runs doctor/check/both Android ABIs and the iOS refusal on `mobile-android`, a vocab simulator `.a` on `mobile-ios`, and the WSL line on `llvm-windows`. Beginner steps: [docs/MOBILE_TUTORIAL_CN.md](docs/MOBILE_TUTORIAL_CN.md). Command reference: [docs/MOBILE_COMMANDS.md](docs/MOBILE_COMMANDS.md). Simulator taps stay manual. AES/PBKDF2, httpclient, and libpq stay rejected on android/ios. See [CHANGELOG.md](CHANGELOG.md).
 >
 > 🚀 **v0.15.0**: **Sample shells, wasm32-wasi, and a mobile stdlib.** Android (Kotlin + JNI + OkHttp) and iOS (SwiftUI + URLSession) share `apps/shared/mobilecore.klx` (validation + JSON contract, no HTTP). KylixAdmin adds `POST /api/login`, `POST /api/refresh`, `POST /api/logout`, and `GET /api/notes`. One user can hold several refresh tokens (one row per `jti`, cap 8). Shells persist the session in EncryptedSharedPreferences / Keychain. CI checks Android ELF `.so` files on Linux and iOS `.a` symbols plus an SDK link smoke on macOS; it does not boot a simulator ([mobile guide](docs/MOBILE_APPS.md)). LLVM target `wasi/wasm32` is `wasm32-unknown-wasi` (no DOM); `--wasm` stays `GOOS=js` ([WASI guide](docs/WASI.md)). On android/ios, SHA-256/MD5 use a portable hash, sqlite is per-target, and libcurl/OpenSSL/libpq are not linked. AES/PBKDF2 and httpclient stay unavailable there. See [CHANGELOG.md](CHANGELOG.md).
@@ -1075,13 +1077,13 @@ Kylix LSP supports any editor with LSP client:
 - [Self-Hosting Dev Guide](docs/SELFHOSTING_DEV_GUIDE.md) - How the bootstrap compiler works
 - [Mobile sample apps](docs/MOBILE_APPS.md) - Android / iOS shells, shared Kylix core, local verify commands
 - [Beginner mobile tutorial (中文)](docs/MOBILE_TUTORIAL_CN.md) - flashcards with `kylix mobile doctor / check / serve / build`
-- [`kylix mobile` commands](docs/MOBILE_COMMANDS.md) - doctor / check / serve / build (`kylix version` is 0.16.0)
+- [`kylix mobile` commands](docs/MOBILE_COMMANDS.md) - doctor / check / serve / build (introduced in v0.16.0)
 - [Mobile DX notes](docs/MOBILE_DX.md) - v0.16.0 acceptance record
 - [WASI / wasm32](docs/WASI.md) - LLVM `wasm32-unknown-wasi` pure-logic target and the Go wasip1 import table
 
 ## Roadmap
 
-Current status: **v0.16.0 released** (2026-10-11). `kylix version` reports 0.16.0. `kylix mobile doctor / check / serve / build` drives the flashcard example (`apps/vocab`); a pinned `ANDROID_NDK_HOME` is not replaced by `ANDROID_NDK_ROOT`. Beginner steps are in [docs/MOBILE_TUTORIAL_CN.md](docs/MOBILE_TUTORIAL_CN.md). Android and iOS sample shells still share `apps/shared/mobilecore.klx` and talk to KylixAdmin JSON routes ([mobile guide](docs/MOBILE_APPS.md)). CI gates Android `.so` and iOS `.a` artifacts, the vocab mobile commands, and LLVM `wasm32-unknown-wasi` (`--target wasi/wasm32`, [WASI guide](docs/WASI.md)). AES/PBKDF2 and httpclient stay unavailable on android/ios. Simulator and device taps are still manual. Next: **1.0.0**. The full roadmap lives in [ROADMAP.md](ROADMAP.md).
+The latest release is **v0.16.0**. Builds from this tree report `0.17.0-dev`. `kylix mobile doctor / check / serve / build` drives the flashcard example (`apps/vocab`); a pinned `ANDROID_NDK_HOME` is not replaced by `ANDROID_NDK_ROOT`. Beginner steps are in [docs/MOBILE_TUTORIAL_CN.md](docs/MOBILE_TUTORIAL_CN.md). Android and iOS sample shells still share `apps/shared/mobilecore.klx` and talk to KylixAdmin JSON routes ([mobile guide](docs/MOBILE_APPS.md)). CI gates Android `.so` and iOS `.a` artifacts, the vocab mobile commands, and LLVM `wasm32-unknown-wasi` (`--target wasi/wasm32`, [WASI guide](docs/WASI.md)). AES/PBKDF2 and httpclient stay unavailable on android/ios. Simulator and device taps are still manual. Next: **1.0.0**. The full roadmap lives in [ROADMAP.md](ROADMAP.md).
 
 ## Cross-Platform Compilation
 

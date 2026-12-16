@@ -10,6 +10,8 @@ Kylix 是 Pascal 语言的现代化重构,设计为编译到 Go,或经 LLVM 后�
 
 > 🌐 **官网**: [https://kylix.top](https://kylix.top) — 交互式文档、实时示例和完整功能展示。
 >
+> **[v0.17.0-dev](docs/v0.17.0.md)**（未发布） 修复相邻注释、截断输入诊断、标准库符号解析、自举退出码和桌面 LLVM 链接依赖。
+
 > 🚀 **v0.16.0**: **`kylix mobile` 收口背单词。** `doctor`、`check`、`serve`，以及 `build android amd64|arm64` / `build ios simulator|device`，都走 `apps/vocab`。指错的 `ANDROID_NDK_HOME` 不会改用 `ANDROID_NDK_ROOT`。非 macOS 上的 iOS 目标在写出 `.a` 之前失败，并写明需要 macOS、完整 Xcode、`xcodegen`。CI 的 `mobile-android` 跑 doctor、check、两种 Android ABI 和 iOS 拒绝；`mobile-ios` 多编一份 vocab 模拟器 `.a`；`llvm-windows` 检查 WSL 提示。零基础步骤：[docs/MOBILE_TUTORIAL_CN.md](docs/MOBILE_TUTORIAL_CN.md)。命令说明：[docs/MOBILE_COMMANDS.md](docs/MOBILE_COMMANDS.md)。模拟器点击仍是手工步骤。AES/PBKDF2、httpclient、libpq 在 android/ios 上仍拒绝。详见 [CHANGELOG.md](CHANGELOG.md)。
 >
 > 🚀 **v0.15.0**: **示例壳、wasm32-wasi，以及移动端 stdlib。** Android（Kotlin + JNI + OkHttp）与 iOS（SwiftUI + URLSession）共用 `apps/shared/mobilecore.klx`（校验 + JSON 契约，不含 HTTP）。KylixAdmin 增加 `POST /api/login`、`POST /api/refresh`、`POST /api/logout` 与 `GET /api/notes`。同一用户可持有多张 refresh token（每个 `jti` 一行，上限 8）。壳用 EncryptedSharedPreferences / Keychain 持久化会话。CI 在 Linux 上检查 Android ELF `.so`，在 macOS 上检查 iOS `.a` 符号并做 SDK 链接冒烟，不启动模拟器（[多端指南](docs/MOBILE_APPS.md)）。LLVM 目标 `wasi/wasm32` 是 `wasm32-unknown-wasi`（无 DOM）；`--wasm` 仍是 `GOOS=js`（[WASI 指南](docs/WASI.md)）。android/ios 上 SHA-256/MD5 走可移植实现，sqlite 分端链接，不链 libcurl/OpenSSL/libpq。AES/PBKDF2 与 httpclient 在这两个目标上仍不可用。详见 [CHANGELOG.md](CHANGELOG.md)。
@@ -1116,14 +1118,14 @@ Kylix LSP 支持任何带 LSP 客户端的编辑器:
 - [LLVM 后端](docs/llvm-backend.md) - 原生后端内部机制
 - [自举开发指南](docs/SELFHOSTING_DEV_GUIDE.md) - bootstrap 编译器工作原理
 - [用 Kylix 做 Android 和 iOS（零基础教程）](docs/MOBILE_TUTORIAL_CN.md) - 背单词：`kylix mobile doctor / check / serve / build`，含真实输出和排错；登录和 Notes 在进阶里指向多端指南
-- [kylix mobile 命令](docs/MOBILE_COMMANDS.md) - doctor / check / serve / build（`kylix version` 为 0.16.0）
+- [kylix mobile 命令](docs/MOBILE_COMMANDS.md) - doctor / check / serve / build（v0.16.0 引入）
 - [移动端开发体验](docs/MOBILE_DX.md) - v0.16.0 验收记录
 - [多端示例应用](docs/MOBILE_APPS.md) - Android / iOS 壳、共享 Kylix 核心、本机验收命令
 - [WASI / wasm32](docs/WASI.md) - LLVM `wasm32-unknown-wasi` 纯逻辑目标与 Go wasip1 导入表
 
 ## 路线图
 
-当前状态：**v0.16.0 已发布**（2026-10-11）。`kylix version` 报告 0.16.0。`kylix mobile doctor / check / serve / build` 驱动背单词示例 `apps/vocab`；设了 `ANDROID_NDK_HOME` 就不会改用 `ANDROID_NDK_ROOT`。零基础步骤在 [MOBILE_TUTORIAL_CN.md](docs/MOBILE_TUTORIAL_CN.md)。Android / iOS 示例壳仍共用 `apps/shared/mobilecore.klx`，对接 KylixAdmin 的 JSON 路由（[多端指南](docs/MOBILE_APPS.md)）。CI 检查 Android `.so`、iOS `.a`、vocab 的 mobile 命令，以及 LLVM `wasm32-unknown-wasi`（`--target wasi/wasm32`，[WASI 指南](docs/WASI.md)）。AES/PBKDF2 与 httpclient 在 android/ios 上仍不可用。模拟器与真机点击仍是手工步骤。下一站：**1.0.0**。完整路线图见 [ROADMAP.md](ROADMAP.md)。
+v0.17.0-dev 开发中，最新发布版为 v0.16.0。`kylix mobile doctor / check / serve / build` 驱动背单词示例 `apps/vocab`；设了 `ANDROID_NDK_HOME` 就不会改用 `ANDROID_NDK_ROOT`。零基础步骤在 [MOBILE_TUTORIAL_CN.md](docs/MOBILE_TUTORIAL_CN.md)。Android / iOS 示例壳仍共用 `apps/shared/mobilecore.klx`，对接 KylixAdmin 的 JSON 路由（[多端指南](docs/MOBILE_APPS.md)）。CI 检查 Android `.so`、iOS `.a`、vocab 的 mobile 命令，以及 LLVM `wasm32-unknown-wasi`（`--target wasi/wasm32`，[WASI 指南](docs/WASI.md)）。AES/PBKDF2 与 httpclient 在 android/ios 上仍不可用。模拟器与真机点击仍是手工步骤。下一站：**1.0.0**。完整路线图见 [ROADMAP.md](ROADMAP.md)。
 
 ## 跨平台编译
 

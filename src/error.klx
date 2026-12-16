@@ -70,9 +70,10 @@ type
       s := '';
       for i := 0 to Length(self.Errors) - 1 do
       begin
-        s := s + self.Errors[i].FileName + '(';
-        s := s + IntToStr(self.Errors[i].Line) + ':';
-        s := s + IntToStr(self.Errors[i].Column) + '): ';
+        s := s + self.Errors[i].FileName;
+        if self.Errors[i].Line > 0 then
+          s := s + '(' + IntToStr(self.Errors[i].Line) + ':' + IntToStr(self.Errors[i].Column) + ')';
+        s := s + ': ';
         s := s + self.Errors[i].Level + ': ';
         s := s + self.Errors[i].Message;
         if i < Length(self.Errors) - 1 then

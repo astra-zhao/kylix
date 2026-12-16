@@ -1,8 +1,15 @@
 # Kylix 技术债务与后续开发清单
 
-> 最后更新: 2026-10-11
-> 当前版本: v0.16.0 已发布（2026-10-11）；下一步 1.0.0
+> 最后更新: 2026-12-16
+> 当前版本: v0.17.0-dev 开发中，最新发布版为 v0.16.0
 > 关联文档: [ROADMAP.md](ROADMAP.md), [CHANGELOG.md](CHANGELOG.md), [docs/MOBILE_APPS.md](docs/MOBILE_APPS.md), [docs/MOBILE_COMMANDS.md](docs/MOBILE_COMMANDS.md), [docs/WASI.md](docs/WASI.md)
+
+## v0.17.0 前端稳定性
+
+- [x] 合并主编译器的三种引号扫描逻辑，按输入位置判断是否跳过注释。自举端同步相邻注释和截断输入诊断。
+- [x] 自举 CLI 读文件、解析失败返回 1。[回归脚本](scripts/test_frontend_parity.sh)同时断言退出码、诊断文本和错误时无 IR。
+- [x] 原 26 个单文件检查失败中，21 个经符号解析修复后通过，5 个需提供对应单元。[基线与复查方法](docs/v0.17.0.md)
+- [x] 桌面 LLVM 链接计划不再把自举内嵌的标准库 IR 字符串当作运行时依赖。
 
 ## 🚧 v0.16.0 已知边界（2026-10-11）
 

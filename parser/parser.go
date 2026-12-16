@@ -144,6 +144,9 @@ func (p *Parser) peekError(t token.TokenType) {
 }
 
 func (p *Parser) noPrefixParseFnError(t token.TokenType) {
+	if t == token.ILLEGAL {
+		return // nextToken already reported the lexical error.
+	}
 	msg := fmt.Sprintf("no prefix parse function for %s found (line %d, column %d)",
 		t, p.curToken.Line, p.curToken.Column)
 	p.errors = append(p.errors, msg)
@@ -152,6 +155,13 @@ func (p *Parser) noPrefixParseFnError(t token.TokenType) {
 func (p *Parser) nextToken() {
 	p.curToken = p.peekToken
 	p.peekToken = p.l.NextToken()
+	if t := p.peekToken; t.Type == token.ILLEGAL {
+		msg := t.Literal
+		if len(msg) == 1 {
+			msg = fmt.Sprintf("unexpected character %q", msg)
+		}
+		p.errors = append(p.errors, fmt.Sprintf("%s (line %d, column %d)", msg, t.Line, t.Column))
+	}
 }
 
 func (p *Parser) curTokenIs(t token.TokenType) bool {

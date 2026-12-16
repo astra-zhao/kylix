@@ -51,6 +51,11 @@ begin
     append(Files, 'llvmgen.klx');
   end;
 
+  if Length(Files) = 0 then
+  begin
+    WriteLn('error: --emit-llvm requires at least one source file');
+    Halt(2);
+  end;
   Programs := [];
   for i := 0 to Length(Files) - 1 do
     append(Programs, nil);
@@ -104,9 +109,12 @@ begin
       // only supported bootstrap path; fail loudly instead of emitting a
       // broken main.go.
       WriteLn('error: the bootstrap Go-codegen path is retired; use --emit-llvm');
-      exit;
+      Halt(2);
     end;
   end
   else
+  begin
     WriteLn(ErrList.ToString());
+    Halt(1);
+  end;
 end.

@@ -16,47 +16,47 @@ build it yourself, see `docs/SELFHOSTING_DEV_GUIDE.md`.
 - `main_self` — the bootstrap compiler (native binary)
 - `USAGE.md` — this file
 
-## Requirements
+## Requirements and exit status
 
-- Shared libraries: `libcrypto` (OpenSSL 3), `libsqlite3`, `libcurl` — the
-  compiler itself links them for its stdlib IR baking (on Linux:
-  `libssl-dev libsqlite3-dev libcurl4-openssl-dev`).
+Starting with v0.17.0-dev, the bootstrap compiler no longer needs OpenSSL,
+SQLite or curl merely to store the embedded standard library IR. Programs that
+call those libraries still need the corresponding native libraries at link time.
+
+Use `--emit-llvm` with at least one input. The old Go output mode is retired.
+The compiler writes diagnostics to stdout. Check the exit status before using
+the output as IR.
+
+| Status | Meaning |
+| --- | --- |
+| 0 | Successful IR emission |
+| 1 | Unreadable or empty input, or a parse error |
+| 2 | Missing input after `--emit-llvm`, or the retired Go output path after parsing valid inputs |
 
 ## Usage
 
-The bootstrap compiler reads `.klx` files and writes the transpiled output
-to **stdout**:
-
 ```bash
-# Kylix → Go code (then build with the Go toolchain)
-./main_self program.klx > program.go
-go build -o program program.go
-
-# Multi-file (unit + main):
-./main_self myunit.klx main.klx > main.go
-
-# Kylix → LLVM IR (v0.6.9): the no-Go path
+set -e
 ./main_self --emit-llvm program.klx > program.ll
-llc -filetype=obj program.ll -o program.o
-clang program.o -o program
+clang program.ll -o program -lm
+
+# Pass required units before the entry point.
+./main_self --emit-llvm myunit.klx main.klx > main.ll
 ```
 
-## Rebuilding the compiler from itself (fixed point)
+## Rebuilding the compiler from itself
+
+Run from the repository root with Bash and a host CLI built from this tree.
 
 ```bash
-# gen1: host-built compiler produces the bootstrap as LLVM IR
-kylix build --backend=llvm -o main_self \
-  src/token.klx src/error.klx src/ast.klx src/lexer.klx src/parser.klx \
-  src/generator.klx src/stdlib_ir.klx src/llvmgen.klx src/main.klx
-
-# gen2: the bootstrap compiles its own source to IR, link with no Go:
-./main_self --emit-llvm src/token.klx ... src/main.klx > gen2.ll
-opt -passes=mem2reg gen2.ll -o gen2_opt.ll
-llc -filetype=obj gen2_opt.ll -o gen2.o
-clang gen2.o -o main_self_gen2
-
-# gen1 ≡ gen2: re-emitting with gen2 yields byte-identical IR (fixed point)
+set -e
+files=(src/{token,error,ast,lexer,parser,generator,stdlib_ir,llvmgen,main}.klx)
+./kylix build --backend=llvm -o main_self "${files[@]}"
+./main_self --emit-llvm "${files[@]}" > gen1.ll
+clang -O1 gen1.ll -o gen2 -lm
+./gen2 --emit-llvm "${files[@]}" > gen2.ll
+cmp gen1.ll gen2.ll
+bash scripts/test_frontend_parity.sh ./kylix ./gen2
 ```
 
-See `CHANGELOG.md` (v0.6.9) for the full story and
-`scripts/test_bootstrap_all.sh` for the tutorial sweep harness.
+The Linux CI job uses LLVM 19 with mem2reg and llc. See the
+[self-reproduction job](../.github/workflows/ci.yml) for its exact commands.

@@ -204,3 +204,25 @@ func projContains(s, substr string) bool {
 	}
 	return false
 }
+
+func TestCheckProjectStdlibVisibility(t *testing.T) {
+	for _, tc := range []struct {
+		src string
+		ok  bool
+	}{
+		{"uses crypto; begin WriteLn(Sha256('abc')); end.", true},
+		{"uses sysutil; begin WriteLn(FileExists('abc')); end.", true},
+		{"uses sysutil; begin WriteLn(Sha256('abc')); end.", false},
+		{"uses crypto; begin WriteLn(Sha265('abc')); end.", false},
+		{"begin WriteLn(ErrorStr(error('x'))); end.", true},
+	} {
+		file := writeTC(t, "program P; "+tc.src)
+		r, err := compiler.CheckProject([]string{file})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if r.Success != tc.ok || (!tc.ok && !projHasCode(r.Diagnostics, compiler.ErrUndeclared)) {
+			t.Errorf("%s: unexpected diagnostics %+v", tc.src, r.Diagnostics)
+		}
+	}
+}

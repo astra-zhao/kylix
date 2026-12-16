@@ -5104,6 +5104,15 @@ var
   retType, r, argList, pt, n, callSig: String;
   i, fi, li: Integer;
 begin
+  if (fname = 'Halt') and (Length(args) = 1) then
+  begin
+    r := self.Tmp();
+    self.WriteLine('  ' + r + ' = trunc i64 ' + args[0] + ' to i32');
+    self.WriteLine('  call void @exit(i32 ' + r + ')');
+    self.LastType := 'void';
+    result := '0';
+    Exit;
+  end;
   // v0.6.9 P4: WriteOut(s) — unbounded stdout write (matches host).
   if fname = 'WriteOut' then
   begin

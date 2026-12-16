@@ -37,9 +37,18 @@ begin
 end;
 
 procedure TParser.NextToken();
+var msg: String;
 begin
   self.CurToken := self.PeekToken;
   self.PeekToken := self.Lex.NextToken();
+  if self.PeekToken.TokenType = tkIllegal then
+  begin
+    msg := self.PeekToken.Literal;
+    if Length(msg) = 1 then
+      msg := 'unexpected character ' + msg;
+    append(self.Errors, msg + ' (line ' + IntToStr(self.PeekToken.Line)
+      + ', column ' + IntToStr(self.PeekToken.Column) + ')');
+  end;
 end;
 
 function TParser.CurTokenIs(t: TTokenType): Boolean;
@@ -114,6 +123,8 @@ end;
 procedure TParser.NoPrefixError(t: TTokenType);
 var msg: String;
 begin
+  if t = tkIllegal then
+    exit;
   msg := 'no prefix parse function for ' + IntToStr(t)
     + ' (line ' + IntToStr(self.CurToken.Line) + ')';
   append(self.Errors, msg);
@@ -1063,7 +1074,10 @@ begin
   end;
 
   if self.CurTokenIs(tkEnd) then
-    self.NextToken();
+    self.NextToken()
+  else if self.CurTokenIs(tkEOF) and (Length(self.Errors) = 0) then
+    append(self.Errors, 'expected end for begin (line ' + IntToStr(block.Token.Line)
+      + ', column ' + IntToStr(block.Token.Column) + ')');
 
   result := block;
 end;

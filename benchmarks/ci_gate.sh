@@ -30,28 +30,31 @@ cp src/*.klx "$TMP/"
 cd "$TMP"
 SRC=(*.klx)
 
-now_ns() {
-  if [ "$(uname -s)" = "Darwin" ]; then
-    python3 -c 'import time; print(int(time.monotonic()*1e9))'
-  else
-    date +%s%N
-  fi
-}
-
 run_ms() {
+  # On macOS, Python's monotonic clock can have a process-local origin.
+  # Take both readings in one interpreter so the delta is meaningful.
+  if [ "$(uname -s)" = "Darwin" ]; then
+    python3 - "$@" <<'PYTHON'
+import subprocess, sys, time
+start = time.monotonic_ns()
+result = subprocess.run(sys.argv[1:], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+print((time.monotonic_ns() - start) // 1_000_000 if result.returncode == 0 else "FAIL")
+PYTHON
+    return
+  fi
   local start end
-  start=$(now_ns)
+  start=$(date +%s%N)
   if ! "$@" >/dev/null 2>&1; then
     echo "FAIL"
     return 0
   fi
-  end=$(now_ns)
+  end=$(date +%s%N)
   echo $(( (end - start) / 1000000 ))
 }
 
 check() { # check <name> <ceiling_s> <measured_ms>
   local name=$1 cap=$2 ms=$3
-  if [ "$ms" = "FAIL" ]; then
+  if [ "$ms" = "FAIL" ] || [ "$ms" -lt 0 ]; then
     echo "PERF-GATE FAIL  $name: build itself failed" >&2
     exit 1
   fi

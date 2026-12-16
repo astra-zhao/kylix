@@ -9,6 +9,13 @@ The LLVM backend generates native machine code directly from Kylix source, bypas
 
 ## Quick Start
 
+### Desktop library selection (v0.17.0-dev)
+
+On macOS and Linux the linker ignores declarations, comments and embedded
+IR strings when selecting native libraries. Building the bootstrap compiler
+does not require OpenSSL, SQLite or curl solely because their IR is embedded.
+Programs that use these libraries still need them installed.
+
 ### Prerequisites
 
 Install LLVM toolchain (llc + clang):
