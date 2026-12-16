@@ -1,7 +1,7 @@
 # Kylix 技术债务与后续开发清单
 
 > 最后更新: 2026-12-16
-> 当前版本: v0.17.0-dev 开发中，最新发布版为 v0.16.0
+> 当前版本: v0.17.0 编译器稳定性更新
 > 关联文档: [ROADMAP.md](ROADMAP.md), [CHANGELOG.md](CHANGELOG.md), [docs/MOBILE_APPS.md](docs/MOBILE_APPS.md), [docs/MOBILE_COMMANDS.md](docs/MOBILE_COMMANDS.md), [docs/WASI.md](docs/WASI.md)
 
 ## v0.17.0 前端稳定性

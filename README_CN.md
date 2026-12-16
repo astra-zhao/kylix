@@ -2,7 +2,7 @@
 
 [![Official Site](https://img.shields.io/badge/official-kylix.top-4f6ef7.svg)](https://kylix.top)
 [![English](https://img.shields.io/badge/lang-English-blue.svg)](README.md)
-[![版本](https://img.shields.io/badge/version-0.16.0-blue.svg)](CHANGELOG.md)
+[![版本](https://img.shields.io/badge/version-0.17.0-blue.svg)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![自举](https://img.shields.io/badge/self--hosting-100%25-brightgreen.svg)](ROADMAP.md)
 
@@ -10,7 +10,7 @@ Kylix 是 Pascal 语言的现代化重构,设计为编译到 Go,或经 LLVM 后�
 
 > 🌐 **官网**: [https://kylix.top](https://kylix.top) — 交互式文档、实时示例和完整功能展示。
 >
-> **[v0.17.0-dev](docs/v0.17.0.md)**（未发布） 修复相邻注释、截断输入诊断、标准库符号解析、自举退出码和桌面 LLVM 链接依赖。
+> **[v0.17.0](docs/v0.17.0.md)** 修复相邻注释、截断输入诊断、标准库符号解析、自举退出码和桌面 LLVM 链接依赖。
 
 > 🚀 **v0.16.0**: **`kylix mobile` 收口背单词。** `doctor`、`check`、`serve`，以及 `build android amd64|arm64` / `build ios simulator|device`，都走 `apps/vocab`。指错的 `ANDROID_NDK_HOME` 不会改用 `ANDROID_NDK_ROOT`。非 macOS 上的 iOS 目标在写出 `.a` 之前失败，并写明需要 macOS、完整 Xcode、`xcodegen`。CI 的 `mobile-android` 跑 doctor、check、两种 Android ABI 和 iOS 拒绝；`mobile-ios` 多编一份 vocab 模拟器 `.a`；`llvm-windows` 检查 WSL 提示。零基础步骤：[docs/MOBILE_TUTORIAL_CN.md](docs/MOBILE_TUTORIAL_CN.md)。命令说明：[docs/MOBILE_COMMANDS.md](docs/MOBILE_COMMANDS.md)。模拟器点击仍是手工步骤。AES/PBKDF2、httpclient、libpq 在 android/ios 上仍拒绝。详见 [CHANGELOG.md](CHANGELOG.md)。
 >
@@ -1125,7 +1125,7 @@ Kylix LSP 支持任何带 LSP 客户端的编辑器:
 
 ## 路线图
 
-v0.17.0-dev 开发中，最新发布版为 v0.16.0。`kylix mobile doctor / check / serve / build` 驱动背单词示例 `apps/vocab`；设了 `ANDROID_NDK_HOME` 就不会改用 `ANDROID_NDK_ROOT`。零基础步骤在 [MOBILE_TUTORIAL_CN.md](docs/MOBILE_TUTORIAL_CN.md)。Android / iOS 示例壳仍共用 `apps/shared/mobilecore.klx`，对接 KylixAdmin 的 JSON 路由（[多端指南](docs/MOBILE_APPS.md)）。CI 检查 Android `.so`、iOS `.a`、vocab 的 mobile 命令，以及 LLVM `wasm32-unknown-wasi`（`--target wasi/wasm32`，[WASI 指南](docs/WASI.md)）。AES/PBKDF2 与 httpclient 在 android/ios 上仍不可用。模拟器与真机点击仍是手工步骤。下一站：**1.0.0**。完整路线图见 [ROADMAP.md](ROADMAP.md)。
+v0.17.0 编译器稳定性更新。`kylix mobile doctor / check / serve / build` 驱动背单词示例 `apps/vocab`；设了 `ANDROID_NDK_HOME` 就不会改用 `ANDROID_NDK_ROOT`。零基础步骤在 [MOBILE_TUTORIAL_CN.md](docs/MOBILE_TUTORIAL_CN.md)。Android / iOS 示例壳仍共用 `apps/shared/mobilecore.klx`，对接 KylixAdmin 的 JSON 路由（[多端指南](docs/MOBILE_APPS.md)）。CI 检查 Android `.so`、iOS `.a`、vocab 的 mobile 命令，以及 LLVM `wasm32-unknown-wasi`（`--target wasi/wasm32`，[WASI 指南](docs/WASI.md)）。AES/PBKDF2 与 httpclient 在 android/ios 上仍不可用。模拟器与真机点击仍是手工步骤。下一站：**1.0.0**。完整路线图见 [ROADMAP.md](ROADMAP.md)。
 
 ## 跨平台编译
 

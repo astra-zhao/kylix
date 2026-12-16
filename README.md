@@ -2,7 +2,7 @@
 
 [![Official Site](https://img.shields.io/badge/official-kylix.top-4f6ef7.svg)](https://kylix.top)
 [![中文文档](https://img.shields.io/badge/lang-中文-red.svg)](SUMMARY.md)
-[![Version](https://img.shields.io/badge/version-0.16.0-blue.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.17.0-blue.svg)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![Self-Hosting](https://img.shields.io/badge/self--hosting-100%25-brightgreen.svg)](ROADMAP.md)
 
@@ -10,7 +10,7 @@ Kylix is a modern reimagining of Pascal, designed to compile to Go or to native 
 
 > 🌐 **Official Website**: [https://kylix.top](https://kylix.top) — interactive docs, live examples, and the full feature showcase.
 >
-> **[v0.17.0-dev](docs/v0.17.0.md)** (unreleased) fixes adjacent comments, incomplete input diagnostics, standard library lookup, bootstrap exit codes and desktop LLVM library selection.
+> **[v0.17.0](docs/v0.17.0.md)** fixes adjacent comments, incomplete input diagnostics, standard library lookup, bootstrap exit codes and desktop LLVM library selection.
 
 > 🚀 **v0.16.0**: **`kylix mobile` for the flashcard example.** `doctor`, `check`, `serve`, and `build android amd64|arm64` / `build ios simulator|device` wrap `apps/vocab`. A wrong `ANDROID_NDK_HOME` does not fall through to `ANDROID_NDK_ROOT`. On a non-macOS host, iOS targets fail before a `.a` is written and name macOS, a full Xcode, and `xcodegen`. CI runs doctor/check/both Android ABIs and the iOS refusal on `mobile-android`, a vocab simulator `.a` on `mobile-ios`, and the WSL line on `llvm-windows`. Beginner steps: [docs/MOBILE_TUTORIAL_CN.md](docs/MOBILE_TUTORIAL_CN.md). Command reference: [docs/MOBILE_COMMANDS.md](docs/MOBILE_COMMANDS.md). Simulator taps stay manual. AES/PBKDF2, httpclient, and libpq stay rejected on android/ios. See [CHANGELOG.md](CHANGELOG.md).
 >
@@ -1083,7 +1083,7 @@ Kylix LSP supports any editor with LSP client:
 
 ## Roadmap
 
-The latest release is **v0.16.0**. Builds from this tree report `0.17.0-dev`. `kylix mobile doctor / check / serve / build` drives the flashcard example (`apps/vocab`); a pinned `ANDROID_NDK_HOME` is not replaced by `ANDROID_NDK_ROOT`. Beginner steps are in [docs/MOBILE_TUTORIAL_CN.md](docs/MOBILE_TUTORIAL_CN.md). Android and iOS sample shells still share `apps/shared/mobilecore.klx` and talk to KylixAdmin JSON routes ([mobile guide](docs/MOBILE_APPS.md)). CI gates Android `.so` and iOS `.a` artifacts, the vocab mobile commands, and LLVM `wasm32-unknown-wasi` (`--target wasi/wasm32`, [WASI guide](docs/WASI.md)). AES/PBKDF2 and httpclient stay unavailable on android/ios. Simulator and device taps are still manual. Next: **1.0.0**. The full roadmap lives in [ROADMAP.md](ROADMAP.md).
+Builds from this tree report `0.17.0`. `kylix mobile doctor / check / serve / build` drives the flashcard example (`apps/vocab`); a pinned `ANDROID_NDK_HOME` is not replaced by `ANDROID_NDK_ROOT`. Beginner steps are in [docs/MOBILE_TUTORIAL_CN.md](docs/MOBILE_TUTORIAL_CN.md). Android and iOS sample shells still share `apps/shared/mobilecore.klx` and talk to KylixAdmin JSON routes ([mobile guide](docs/MOBILE_APPS.md)). CI gates Android `.so` and iOS `.a` artifacts, the vocab mobile commands, and LLVM `wasm32-unknown-wasi` (`--target wasi/wasm32`, [WASI guide](docs/WASI.md)). AES/PBKDF2 and httpclient stay unavailable on android/ios. Simulator and device taps are still manual. Next: **1.0.0**. The full roadmap lives in [ROADMAP.md](ROADMAP.md).
 
 ## Cross-Platform Compilation
 

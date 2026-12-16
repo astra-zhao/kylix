@@ -9,7 +9,7 @@ The LLVM backend generates native machine code directly from Kylix source, bypas
 
 ## Quick Start
 
-### Desktop library selection (v0.17.0-dev)
+### Desktop library selection (v0.17.0)
 
 On macOS and Linux the linker ignores declarations, comments and embedded
 IR strings when selecting native libraries. Building the bootstrap compiler

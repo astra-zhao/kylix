@@ -409,11 +409,12 @@ end;
 // IntToHex2 — 2-digit uppercase hex of a byte (LLVM \XX escapes). No IntToHex
 // builtin in the bootstrap's LLVM surface, so compute it from nibbles.
 function TLLVMGenerator.IntToHex2(b: Integer): String;
-const
-  HexDigits = '0123456789ABCDEF';
 var
   hi, lo: Integer;
+  HexDigits: String;
 begin
+  // The bootstrap emitter does not lower function-local string constants.
+  HexDigits := '0123456789ABCDEF';
   hi := b div 16;
   lo := b mod 16;
   result := HexDigits[hi:hi+1] + HexDigits[lo:lo+1];
@@ -6817,7 +6818,7 @@ begin
   if self.LastType <> 'ptr' then
     val := self.PtrCoerce(val);
   r := self.Tmp();
-  self.WriteLine('  ' + r + ' = call double @strtod(ptr ' + val + ')');
+  self.WriteLine('  ' + r + ' = call double @strtod(ptr ' + val + ', ptr null)');
   self.LastType := 'double';
   result := r;
 end;

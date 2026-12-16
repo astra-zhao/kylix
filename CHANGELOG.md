@@ -12,9 +12,9 @@ All notable changes to the Kylix compiler are documented in this file.
 - 编译器 CLI 版本 `kylix --version` 同步为 `v0.6.8`。
 - **不受影响**：插件/扩展产物版本（jetbrains-plugin `0.1.0`、vscode-ext）、Go 依赖版本（`golang.org/x/crypto v0.53.0` 等）、SDK/工具版本（IC 2024.3、Kotlin 2.1.20）。
 
-## v0.17.0-dev（未发布）
+## v0.17.0 — 编译器稳定性（2026-12-16）
 
-CLI 版本为 `0.17.0-dev`。本轮改动集中在 Go 主编译器与 Kylix 自举编译器的词法和语法分析。
+CLI 版本为 `0.17.0`。本轮改动集中在 Go 主编译器与 Kylix 自举编译器的词法和语法分析。
 
 - 连写的 `(*a*)(*b*)` 现在按两段注释跳过。注释后紧接的括号表达式仍正常解析。
 - 单引号、双引号、`$"..."` 插值字符串或 `(* ... *)` 块注释到文件末尾仍未闭合时，报告起始行列。程序终止点后的未闭合注释也会报错。
@@ -23,6 +23,7 @@ CLI 版本为 `0.17.0-dev`。本轮改动集中在 Go 主编译器与 Kylix 自�
 - 主编译器的 LLVM 后端与自举后端支持 `Halt(整数)`。自举 CLI 读文件或解析失败返回 1，`--emit-llvm` 缺少文件和旧的 Go 输出路径返回 2。
 - Linux 和 macOS 的 LLVM 链接计划跳过嵌入的 IR 字符串、注释和未使用的声明，消除自举程序多余的原生库依赖。
 - macOS 识别 Homebrew 的 `openssl@3` 目录。性能脚本在同一 Python 进程中读取前后时间，避免负耗时。发布工作流按退出码 2 验证已停用的 Go 输出模式。
+- 修复第二代自举编译器丢失 repeat 循环体、非 ASCII 字符串转义和浮点数转换参数错误。Linux 自举任务固定到提供 LLVM 19 的 Ubuntu 24.04。
 - 新增 [三端回归脚本](scripts/test_frontend_parity.sh)，接入 CI 自举任务。详见[验证记录和限制](docs/v0.17.0.md)。
 
 ## v0.16.0 — 移动端开发体验 ✅（2026-10-11 发布）

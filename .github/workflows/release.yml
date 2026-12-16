@@ -2,6 +2,8 @@ name: Release
 
 on:
   push:
+    # One-time release branch, created at the tested main SHA after CI.
+    branches: ['release/v0.17.0']
     tags:
       - 'v*'
 
@@ -52,7 +54,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: ubuntu-latest, name: linux-amd64 }
+          - { os: ubuntu-24.04, name: linux-amd64 }
           - { os: macos-latest,  name: macos-arm64 }
     steps:
       - uses: actions/checkout@v4
@@ -329,6 +331,12 @@ jobs:
         id: notes
         run: |
           tag="${GITHUB_REF#refs/tags/}"
+          if [ "$GITHUB_REF" = refs/heads/release/v0.17.0 ]; then
+            tag=v0.17.0
+            test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$GITHUB_SHA"
+            test -z "$(git ls-remote origin refs/tags/v0.17.0)"
+            grep -Fx 'const Version = "0.17.0"' cmd/kylix/main.go
+          fi
           # Take the section from CHANGELOG between this tag's heading and the next ##
           awk -v tag="$tag" '
             /^## / { if (found) exit; if ($0 ~ tag) { found=1; next } }
@@ -339,6 +347,7 @@ jobs:
       - name: Create Release
         uses: softprops/action-gh-release@v2
         with:
+          target_commitish: ${{ github.sha }}
           tag_name: ${{ steps.notes.outputs.tag }}
           name: Kylix ${{ steps.notes.outputs.tag }}
           body_path: release_notes.md

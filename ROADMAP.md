@@ -1,7 +1,7 @@
 # Kylix Development Roadmap
 
 > 最后更新: 2026-12-16<br>
-> 当前版本: v0.17.0-dev 开发中，最新发布版为 v0.16.0<br>
+> 当前版本: v0.17.0 编译器稳定性更新<br>
 > 官网: [kylix.top](https://kylix.top)  
 > 目标: Kylix 成为生产级、多后端、全栈 Pascal 语言
 
@@ -304,7 +304,7 @@ v0.15.0 已经能编出 Android `.so` 和（在 Mac 上）iOS `.a`。本版把�
 - [x] 非 macOS 上的 iOS 构建失败信息写明需要 macOS、完整 Xcode、`xcodegen`；不在 Linux 上产出不能用的 `.a`
 - [x] 不把 `httpclient` 链进手机，不在 CI 里点击模拟器
 
-### v0.17.0 — 编译器稳定性（开发中）
+### v0.17.0 — 编译器稳定性
 
 - [x] 主编译器及自举编译器修复相邻注释和未闭合输入诊断，增加跨后端回归脚本。
 - [x] 本地验证两代自举 IR 一致，记录[测试范围](docs/v0.17.0.md)。

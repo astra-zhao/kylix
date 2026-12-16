@@ -341,7 +341,8 @@ jobs:
 
   selfrepro:
     name: Self-reproduction IR fixpoint
-    runs-on: ubuntu-latest
+    # apt.llvm.org does not publish LLVM 19 for Ubuntu 26.04.
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout
         uses: actions/checkout@v4

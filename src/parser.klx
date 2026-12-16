@@ -1249,20 +1249,22 @@ begin
 end;
 
 function TParser.ParseRepeatStatement(): TRepeatStatement;
-var stmt: TRepeatStatement; var s: TStatement;
+var stmt: TRepeatStatement; var s: TStatement; var bodyBlock: TBlockStatement;
 begin
   stmt := TRepeatStatement.Create();
   stmt.Token := self.CurToken;
   self.NextToken(); // skip repeat
 
-  stmt.Body := TBlockStatement.Create();
-  stmt.Body.Statements := [];
+  // Update a direct array field so gen2 stores the new length on append.
+  bodyBlock := TBlockStatement.Create();
+  bodyBlock.Statements := [];
+  stmt.Body := bodyBlock;
 
   while (self.CurTokenIs(tkUntil) = false) and (self.CurTokenIs(tkEOF) = false) do
   begin
     s := self.ParseStatement();
     if s <> nil then
-      append(stmt.Body.Statements, s);
+      append(bodyBlock.Statements, s);
     while self.CurTokenIs(tkSemicolon) do
       self.NextToken();
   end;

@@ -343,7 +343,7 @@ begin
     tok := self.NewToken(tkRParen, ')')
   else if self.Ch = '{' then
     tok := self.NewToken(tkLBrace, '{')
-  else if (self.Ch = '}') and (braceDepth > 0) then
+  else if self.Ch = '}' then
     tok := self.NewToken(tkRBrace, '}')
   else if self.Ch = '[' then
     tok := self.NewToken(tkLBracket, '[')

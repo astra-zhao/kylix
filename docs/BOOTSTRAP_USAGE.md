@@ -18,7 +18,7 @@ build it yourself, see `docs/SELFHOSTING_DEV_GUIDE.md`.
 
 ## Requirements and exit status
 
-Starting with v0.17.0-dev, the bootstrap compiler no longer needs OpenSSL,
+Starting with v0.17.0, the bootstrap compiler no longer needs OpenSSL,
 SQLite or curl merely to store the embedded standard library IR. Programs that
 call those libraries still need the corresponding native libraries at link time.
 

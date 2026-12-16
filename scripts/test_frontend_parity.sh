@@ -9,18 +9,24 @@ src="$tmp/input.klx"
 
 cat > "$src" <<'KLX'
 program P;
+var n: Integer;
 begin
   (*one*)(*two*)// line
-  WriteLn((*three*)(40 + 2));
+  if 1.5 > 1.0 then n := 40 else n := 41;
+  repeat
+    n := n + 1;
+  until n = 42;
+  WriteLn('→' + IntToStr((*three*)(n)));
 end.
 KLX
 "$host" build -o "$tmp/main.go" "$src"
-test "$(go run "$tmp/main.go")" = 42
+test "$(go run "$tmp/main.go")" = "→42"
 "$host" build --backend=llvm -o "$tmp/native" "$src"
-test "$("$tmp/native")" = 42
+test "$("$tmp/native")" = "→42"
 "$self" --emit-llvm "$src" > "$tmp/bootstrap.ll"
 clang "$tmp/bootstrap.ll" -o "$tmp/bootstrap" -lm
-test "$("$tmp/bootstrap")" = 42
+# A lost repeat body would otherwise hang the job.
+test "$(perl -e 'alarm 10; exec @ARGV' "$tmp/bootstrap")" = "→42"
 
 expect_status() {
   local expected=$1 rc=0
