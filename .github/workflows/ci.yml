@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, master]
+    branches: [main, master, ci/v0.18.0]
   pull_request:
     branches: [main, master]
 
@@ -20,6 +20,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Check README translations
+        run: python3 scripts/check_readme_parity.py
 
       - name: Set up Go
         uses: actions/setup-go@v5
@@ -39,6 +42,11 @@ jobs:
 
       - name: Build CLI
         run: go build -o kylix ./cmd/kylix/
+
+      - name: Build and run debug binary without Delve
+        run: |
+          ./kylix debug --build-only "$RUNNER_TEMP/hello-debug" examples/hello.klx
+          "$RUNNER_TEMP/hello-debug" | grep -F 'Hello, Kylix World!'
 
       - name: Check tutorial programs with their units
         run: bash scripts/check_tutorials.sh ./kylix
@@ -110,6 +118,9 @@ jobs:
 
       - name: Build CLI
         run: go build -o kylix ./cmd/kylix/
+
+      - name: Standalone mobile library (host)
+        run: KYLIX=$PWD/kylix bash scripts/test_mobile_project.sh host
 
       - name: "Run tutorials (LLVM backend → native binary, run, cleanup)"
         run: KYLIX=$PWD/kylix bash examples/complete-tutorial/test_all_llvm.sh
@@ -546,7 +557,7 @@ jobs:
   mobile-android:
     name: Mobile artifact (Android .so)
     # v0.15: shape gate, same idea as the Windows PE32+ smoke. Linux host,
-    # NDK clang links both ABIs. No emulator.
+    # NDK clang links both ABIs. The emulator executes the x86_64 caller.
     runs-on: ubuntu-latest
     env:
       NDK_ZIP: android-ndk-r26d-linux.zip
@@ -563,7 +574,7 @@ jobs:
       - name: Install LLVM (llc) + file/nm + cc
         run: |
           sudo apt-get update
-          sudo apt-get install -y llvm clang binutils file unzip build-essential
+          sudo apt-get install -y llvm clang binutils file unzip build-essential acl
 
       - name: Install Android NDK r26d
         # FindAndroidNdk reads ANDROID_NDK_HOME and expects
@@ -593,6 +604,31 @@ jobs:
           set -euo pipefail
           bash scripts/fetch_sqlite_amalgamation.sh
           KYLIX=$PWD/kylix bash examples/mobile-stdlib/check.sh android
+
+      - name: Run standalone library on an Android emulator
+        timeout-minutes: 15
+        env:
+          ANDROID_SERIAL: emulator-5554
+        run: |
+          set -euo pipefail
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
+          sudo setfacl -m "u:$USER:rw" /dev/kvm
+          image='system-images;android-34;google_apis;x86_64'
+          sdkmanager "platform-tools" "emulator" "$image"
+          echo no | avdmanager create avd -n kylix-ci -k "$image"
+          emulator -avd kylix-ci -port 5554 -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in {1..120}; do
+            if ! kill -0 "$pid"; then tail -80 "$RUNNER_TEMP/emulator.log"; exit 1; fi
+            if [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; then
+              KYLIX=$PWD/kylix bash scripts/test_mobile_project.sh android-run
+              exit 0
+            fi
+            sleep 3
+          done
+          tail -80 "$RUNNER_TEMP/emulator.log"
+          exit 1
 
       - name: Vocab mobile doctor, check, Android build, iOS refusal
         # v0.16: lock the beginner success lines. No emulator. iOS must fail
@@ -711,7 +747,7 @@ jobs:
   mobile-ios:
     name: Mobile artifact (iOS .a)
     # v0.15: macOS only. Symbol table plus an SDK link smoke for the
-    # simulator and for iphoneos. Does not sign, install, or boot a simulator.
+    # simulator and for iphoneos. The standalone caller runs in a simulator.
     # Real-device login stays the manual checklist in docs/MOBILE_APPS.md.
     runs-on: macos-15
     steps:
@@ -750,6 +786,20 @@ jobs:
 
       - name: Portable stdlib link (simulator hash, system sqlite, device)
         run: KYLIX=$PWD/kylix bash examples/mobile-stdlib/check.sh ios
+
+      - name: Link both iOS targets and run the standalone caller in Simulator
+        timeout-minutes: 12
+        run: |
+          set -euo pipefail
+          runtime=$(xcrun simctl list runtimes -j | python3 -c '
+          import json, sys
+          choices = [r for r in json.load(sys.stdin)["runtimes"] if r["isAvailable"] and ".iOS-" in r["identifier"]]
+          print(max(choices, key=lambda r: tuple(map(int, r["version"].split("."))))["identifier"])')
+          IOS_UDID=$(xcrun simctl create KylixCI com.apple.CoreSimulator.SimDeviceType.iPhone-16 "$runtime")
+          export IOS_UDID
+          trap 'xcrun simctl delete "$IOS_UDID"' EXIT
+          xcrun simctl bootstatus "$IOS_UDID" -b
+          KYLIX=$PWD/kylix bash scripts/test_mobile_project.sh ios-run
 
       - name: Vocab iOS library (simulator symbols and SDK link)
         # v0.16: one vocab .a in addition to the Notes archives above.

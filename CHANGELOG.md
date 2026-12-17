@@ -12,6 +12,18 @@ All notable changes to the Kylix compiler are documented in this file.
 - 编译器 CLI 版本 `kylix --version` 同步为 `v0.6.8`。
 - **不受影响**：插件/扩展产物版本（jetbrains-plugin `0.1.0`、vscode-ext）、Go 依赖版本（`golang.org/x/crypto v0.53.0` 等）、SDK/工具版本（IC 2024.3、Kotlin 2.1.20）。
 
+## v0.18.0 — 移动端库与开发工具（2026-12-17）
+
+- `kylix mobile new` 创建独立的 C ABI 库项目。`check` 与 `build` 读取 `mobile.json`，支持本机、Android 和 iOS 目标。原背单词示例保留。
+- Android 共享库设置 SONAME。独立项目和背单词示例直接读取 ELF 校验导出函数。
+- LSP 按 UTF-16 光标位置和输入前缀过滤候选，支持标准库模块、已导入函数和当前文件的类成员。
+- `kylix debug --break` 设置初始断点，`--build-only` 只构建调试二进制。无界面模式默认仅监听本机。VS Code 增加 **Kylix: Debug at Cursor**。补齐扩展依赖，关闭 LSP 后编译、运行和调试仍可用。
+- 修复 KylixAdmin 的 Swift 异步条件、背单词应用的模块重名和两个 Swift 包的 C 模块链接。背单词首次加载失败时不再显示“全部掌握”。新增 [iOS 界面测试](docs/MOBILE_APPS.md#ios-ui-tests)。
+- Android 示例固定 NDK r26d 和 CMake 3.22.1，登录后清空密码框，词卡未加载时禁用标记和翻页。新增[两个应用的界面回归测试](docs/MOBILE_APPS.md#android-ui-tests)。
+- 增加 Android 和 iOS [模拟器运行测试](docs/v0.18.0.md#simulator-tests)，检查 C 调用方的返回值和输出。
+- Android 14 ARM64 和 iOS 27.3 模拟器均通过原生调用、登录退出与词卡翻页验证。
+- 下载文件可用 `SHA256SUMS` 校验。平台要求和测试范围见[版本说明](docs/v0.18.0.md)。
+
 ## v0.17.0 — 编译器稳定性（2026-12-16）
 
 CLI 版本为 `0.17.0`。本轮改动集中在 Go 主编译器与 Kylix 自举编译器的词法和语法分析。

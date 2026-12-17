@@ -2,6 +2,12 @@
 
 Kylix 编程语言的 Visual Studio Code 扩展，提供完整的语言支持。
 
+## 在光标处调试
+
+使用 v0.18.0 编译器和本仓库的扩展源码，配置 `kylix.compiler.path`，确保 Go 和 `dlv` 在 PATH 中。打开已保存的 .klx 文件，在可执行行右键选择 **Kylix: Debug at Cursor**。集成终端中输入 `continue`，停下后用 `next` 单步执行。详见[调试指南](../docs/v0.18.0.md)。
+
+关闭 `kylix.lsp.enabled` 后仍可使用编译、运行和调试命令。编译器按 `kylix.compiler.path`、环境变量 `KYLIX_PATH`、PATH 中的 `kylix` 的顺序查找。
+
 ## 功能特性
 
 ### ✨ 语法高亮
@@ -99,7 +105,7 @@ vscode-ext/
 
 ### 开发模式
 1. 克隆仓库
-2. 在 VS Code 中打开 `vscode-ext` 目录
+2. 在 VS Code 中打开 `vscode-ext` 目录，在该目录执行 `npm install`
 3. 按 `F5` 启动扩展开发主机
 
 ### 打包
@@ -110,9 +116,7 @@ vsce package
 
 ## 依赖
 
-- `vscode-languageclient`: ^8.0.0
-- `@types/vscode`: ^1.60.0
-- `@types/node`: ^16.0.0
+- `vscode-languageclient`: ^8.1.0
 
 ## 许可证
 

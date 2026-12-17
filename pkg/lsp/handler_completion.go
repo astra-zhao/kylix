@@ -3,7 +3,9 @@ package lsp
 
 import (
 	"encoding/json"
+	"kylix/generator"
 	"strings"
+	"unicode/utf16"
 )
 
 // CompletionParams represents the parameters for a completion request.
@@ -26,6 +28,25 @@ func (s *Server) handleCompletion(msg *Message) *Message {
 	json.Unmarshal(msg.Params, &params)
 
 	items := []CompletionItem{}
+	doc := s.docs.Get(params.TextDocument.URI)
+	prefix := ""
+	if doc != nil {
+		line := beforeCursor(doc.GetLine(params.Position.Line), params.Position.Character)
+		rest, word := splitIdentifier(line)
+		prefix = word
+		head := strings.TrimSpace(rest)
+		if strings.HasSuffix(head, ".") {
+			_, receiver := splitIdentifier(strings.TrimSpace(strings.TrimSuffix(head, ".")))
+			items = memberItems(doc, receiver)
+			return &Message{ID: msg.ID, Result: matchingItems(items, prefix)}
+		}
+		if fields := strings.Fields(head); len(fields) > 0 && strings.EqualFold(fields[0], "uses") && !strings.Contains(head, ";") {
+			for _, name := range generator.StdlibNames("") {
+				items = append(items, CompletionItem{Label: name, Kind: 9, Detail: "stdlib"})
+			}
+			return &Message{ID: msg.ID, Result: matchingItems(items, prefix)}
+		}
+	}
 
 	// Keyword completions
 	keywords := []string{
@@ -67,7 +88,6 @@ func (s *Server) handleCompletion(msg *Message) *Message {
 	}
 
 	// Symbol completions from the open document
-	doc := s.docs.Get(params.TextDocument.URI)
 	if doc != nil && doc.Symbols != nil {
 		for _, sym := range doc.Symbols.AllSymbols {
 			items = append(items, CompletionItem{
@@ -78,7 +98,80 @@ func (s *Server) handleCompletion(msg *Message) *Message {
 		}
 	}
 
-	return &Message{ID: msg.ID, Result: items}
+	if doc != nil && doc.AST != nil {
+		for _, mod := range doc.AST.Uses {
+			items = append(items, moduleItems(mod)...)
+		}
+	}
+	return &Message{ID: msg.ID, Result: matchingItems(items, prefix)}
+}
+
+// LSP offsets count UTF-16 code units, Go string slices count bytes.
+func beforeCursor(line string, col int) string {
+	for i, r := range line {
+		col -= utf16.RuneLen(r)
+		if col < 0 {
+			return line[:i]
+		}
+	}
+	return line
+}
+func splitIdentifier(s string) (string, string) {
+	i := len(s)
+	for i > 0 && isIdentChar(s[i-1]) {
+		i--
+	}
+	return s[:i], s[i:]
+}
+func matchingItems(items []CompletionItem, prefix string) []CompletionItem {
+	seen := map[string]bool{}
+	out := []CompletionItem{}
+	prefix = strings.ToLower(prefix)
+	for _, item := range items {
+		if !seen[item.Label] && strings.HasPrefix(strings.ToLower(item.Label), prefix) {
+			out = append(out, item)
+			seen[item.Label] = true
+		}
+	}
+	return out
+}
+func moduleItems(mod string) []CompletionItem {
+	var items []CompletionItem
+	for _, name := range generator.StdlibNames(mod) {
+		items = append(items, CompletionItem{Label: name, Kind: 3, Detail: mod + " function", InsertText: name + "("})
+	}
+	return items
+}
+func memberItems(doc *Document, receiver string) []CompletionItem {
+	if receiver == "" || doc.AST == nil {
+		return nil
+	}
+	// Incomplete expressions such as p. can produce a partial AST.
+	table := doc.Symbols
+	if table == nil || len(doc.ParseErrors) > 0 {
+		table = CollectSymbols(doc.AST)
+	}
+	typ := receiver
+	for _, sym := range table.AllSymbols {
+		if sym.Name == receiver && (sym.Kind == SymbolVariable || sym.Kind == SymbolParameter) {
+			typ = sym.Type
+		}
+	}
+	for _, sym := range table.AllSymbols {
+		if sym.Name == typ && (sym.Kind == SymbolClass || sym.Kind == SymbolInterface) {
+			var items []CompletionItem
+			for _, child := range sym.Children {
+				items = append(items, CompletionItem{Label: child.Name, Kind: symbolKindToCompletionKind(child.Kind), Detail: child.Type})
+			}
+			return items
+		}
+	}
+	for _, mod := range doc.AST.Uses {
+		if mod == receiver {
+			return moduleItems(mod)
+		}
+	}
+	return nil
 }
 
 func symbolKindToCompletionKind(kind SymbolKind) int {

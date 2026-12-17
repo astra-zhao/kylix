@@ -1,6 +1,7 @@
 package mobile
 
 import (
+	"debug/elf"
 	"fmt"
 	"io"
 	"os"
@@ -24,10 +25,11 @@ func verifyAndroid(root, so string, abi androidABI, w io.Writer) error {
 	if !strings.Contains(desc, abi.FileSubstr) {
 		return fmt.Errorf("expected file(1) to contain %q\nthis .so is not the ABI %s. %s\nfile: %s", abi.FileSubstr, abi.Name, EmulatorSentence, desc)
 	}
-	blob, err := nmDefined(so, true)
+	symbols, err := elfFunctions(so, abi.Target)
 	if err != nil {
 		return err
 	}
+	blob := strings.Join(symbols, "\n")
 	fmt.Fprintln(w, filterSymLines(blob))
 	if err := requireSymbols(blob, filepath.Join(root, "apps", "vocab", "vocab_exports.list")); err != nil {
 		return err
@@ -85,7 +87,7 @@ func verifyIOS(root, archive string, kind iosKind, w io.Writer) error {
 	if !strings.Contains(desc, "ar archive") {
 		return fmt.Errorf("expected an ar archive\n%s", desc)
 	}
-	blob, err := nmDefined(archive, false)
+	blob, err := nmDefined(archive)
 	if err != nil {
 		return err
 	}
@@ -156,7 +158,35 @@ func fileDesc(path string) (string, error) {
 	return strings.TrimSpace(string(out)), nil
 }
 
-func nmDefined(path string, dynamic bool) (string, error) {
+// Read the dynamic symbol table directly. The macOS nm tool expects Mach-O.
+func elfFunctions(path, target string) ([]string, error) {
+	f, err := elf.Open(path)
+	if err != nil {
+		return nil, err
+	}
+	defer f.Close()
+	if f.Type != elf.ET_DYN || f.Class != elf.ELFCLASS64 ||
+		target == "android/arm64" && f.Machine != elf.EM_AARCH64 ||
+		target == "android/amd64" && f.Machine != elf.EM_X86_64 {
+		return nil, fmt.Errorf("unexpected ELF type or architecture for %s", target)
+	}
+	symbols, err := f.DynamicSymbols()
+	if err != nil {
+		return nil, err
+	}
+	var names []string
+	for _, s := range symbols {
+		bind, visibility := elf.ST_BIND(s.Info), elf.ST_VISIBILITY(s.Other)
+		if s.Section != elf.SHN_UNDEF && elf.ST_TYPE(s.Info) == elf.STT_FUNC &&
+			(bind == elf.STB_GLOBAL || bind == elf.STB_WEAK) &&
+			(visibility == elf.STV_DEFAULT || visibility == elf.STV_PROTECTED) {
+			names = append(names, s.Name)
+		}
+	}
+	return names, nil
+}
+
+func nmDefined(path string) (string, error) {
 	bin := "nm"
 	for _, name := range []string{"llvm-nm", "llvm-nm-18", "nm"} {
 		if p, err := exec.LookPath(name); err == nil {
@@ -164,12 +194,7 @@ func nmDefined(path string, dynamic bool) (string, error) {
 			break
 		}
 	}
-	args := []string{}
-	if dynamic {
-		args = append(args, "-D", "--defined-only")
-	}
-	args = append(args, path)
-	out, err := exec.Command(bin, args...).CombinedOutput()
+	out, err := exec.Command(bin, path).CombinedOutput()
 	if err != nil {
 		return string(out), fmt.Errorf("%s: %w\n%s", bin, err, out)
 	}

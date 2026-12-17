@@ -7,7 +7,7 @@ import (
 	"os"
 )
 
-const Version = "0.17.0"
+const Version = "0.18.0"
 
 func main() {
 	if len(os.Args) < 2 {
@@ -79,7 +79,8 @@ COMMANDS:
     repl    Start interactive REPL
     lsp     Start Language Server Protocol server (for editors)
     doctor  Diagnose toolchain (Go / LLVM / stdlib native libs)
-    mobile  Flashcard workflow (doctor / check / serve / build android|ios)
+    mobile  Standalone libraries and flashcards (new / doctor / check / serve / build)
+    debug   Build a debug binary or launch Delve
 
 PACKAGE MANAGEMENT:
     add       Add a package dependency

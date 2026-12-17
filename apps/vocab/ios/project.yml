@@ -7,8 +7,9 @@ packages:
   KylixVocab:
     path: .
 targets:
-  KylixVocab:
+  KylixVocabApp:
     type: application
+    productName: KylixVocab
     platform: iOS
     sources:
       - path: Vocab
@@ -18,17 +19,33 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: dev.kylix.vocab
         PRODUCT_NAME: KylixVocab
+        PRODUCT_MODULE_NAME: KylixVocabApp
         INFOPLIST_FILE: Vocab/Info.plist
         GENERATE_INFOPLIST_FILE: NO
         TARGETED_DEVICE_FAMILY: "1,2"
         IPHONEOS_DEPLOYMENT_TARGET: "16.0"
         CODE_SIGN_STYLE: Automatic
+        "EXCLUDED_ARCHS[sdk=iphonesimulator*]": x86_64
         LIBRARY_SEARCH_PATHS: $(SRCROOT)/Sources/CKylixVocab/lib
         OTHER_LDFLAGS: ["-lkylixvocab"]
+  KylixVocabUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    dependencies:
+      - target: KylixVocabApp
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: dev.kylix.VocabUITests
+        TEST_TARGET_NAME: KylixVocabApp
 schemes:
   KylixVocab:
     build:
       targets:
-        KylixVocab: all
+        KylixVocabApp: all
     run:
       config: Debug
+    test:
+      targets:
+        - KylixVocabUITests

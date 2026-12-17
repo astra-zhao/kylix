@@ -34,8 +34,8 @@ class MainActivity : Activity() {
     private var known = ""
     private var cards: List<Card> = emptyList()
     private var index = 0
-    private var left = 6
-    private var total = 6
+    private var left = 0
+    private var total = 0
     private var reviewing = false
     private var busy = false
 
@@ -82,8 +82,9 @@ class MainActivity : Activity() {
 
     private fun setBusy(on: Boolean) {
         busy = on
-        btnKnown.isEnabled = !on
-        btnNext.isEnabled = !on
+        btnKnown.isEnabled = !on && cards.isNotEmpty()
+        btnNext.isEnabled = !on && cards.isNotEmpty()
+        if (total == 0) progress.text = if (on) "加载中…" else "尚未加载"
         btnAll.isEnabled = !on
         btnReview.isEnabled = !on
     }
@@ -117,8 +118,8 @@ class MainActivity : Activity() {
             }
             val body = parsed
             runOnUiThread {
-                setBusy(false)
                 if (err != null || body == null) {
+                    setBusy(false)
                     message.text = err ?: "request failed"
                 } else {
                     applyDeck(body)
@@ -156,8 +157,8 @@ class MainActivity : Activity() {
             }
             val body = parsed
             runOnUiThread {
-                setBusy(false)
                 if (err != null || body == null) {
+                    setBusy(false)
                     message.text = err ?: "request failed"
                 } else {
                     known = body.optString("known")
@@ -186,6 +187,7 @@ class MainActivity : Activity() {
             }
         }
         cards = next
+        setBusy(false)
         if (cards.isEmpty()) {
             index = 0
         } else if (index >= cards.size) {
@@ -198,7 +200,7 @@ class MainActivity : Activity() {
         val mode = if (reviewing) "复习" else "全部"
         progress.text = "$mode · 还剩 $left / $total"
         if (cards.isEmpty()) {
-            cardEn.text = "全部掌握"
+            cardEn.text = if (left == 0 && total > 0) "全部掌握" else ""
             cardZh.text = ""
             return
         }

@@ -14,6 +14,16 @@ func cmdMobile(args []string) {
 		os.Exit(1)
 	}
 	switch args[0] {
+	case "new":
+		if len(args) != 2 {
+			fmt.Fprintln(os.Stderr, "USAGE: kylix mobile new <directory>")
+			os.Exit(2)
+		}
+		if err := mobile.NewProject(args[1]); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+		fmt.Printf("Created %s. Run kylix mobile check --project %q\n", args[1], args[1])
 	case "doctor":
 		os.Exit(mobile.Doctor(mobile.LiveToolchain(), os.Stdout))
 	case "check":
@@ -33,18 +43,65 @@ func cmdMobile(args []string) {
 	}
 }
 
+func projectFlag(fs *flag.FlagSet) *string {
+	var dir string
+	fs.Func("project", "directory with mobile.json (defaults to current directory)", func(value string) error {
+		if value == "" {
+			return fmt.Errorf("project directory cannot be empty")
+		}
+		dir = value
+		return nil
+	})
+	return &dir
+}
+
+func mobileProject(dir string) *mobile.Project {
+	p, err := mobile.OpenProject(dir)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+	return p
+}
+
 func cmdMobileCheck(args []string) {
 	fs := flag.NewFlagSet("mobile check", flag.ContinueOnError)
 	fs.SetOutput(os.Stderr)
+	dir := projectFlag(fs)
 	backend := fs.String("backend", "go", "e2e backend: go, llvm, or both")
 	hostOnly := fs.Bool("host-only", false, "Go/LLVM parity and the C ABI .so only")
 	e2eOnly := fs.Bool("e2e-only", false, "curl the server only (browse, mark, review)")
 	fs.Usage = func() {
-		fmt.Fprintf(os.Stderr, "USAGE: kylix mobile check [--backend=go|llvm|both] [--host-only|--e2e-only]\n\n")
+		fmt.Fprintf(os.Stderr, "USAGE: kylix mobile check [--project DIR]\n       kylix mobile check [--backend=go|llvm|both] [--host-only|--e2e-only]\n\n")
 		fs.PrintDefaults()
 	}
 	if err := fs.Parse(args); err != nil {
+		if err == flag.ErrHelp {
+			return
+		}
 		os.Exit(2)
+	}
+	if fs.NArg() != 0 {
+		fs.Usage()
+		os.Exit(2)
+	}
+	if p := mobileProject(*dir); p != nil {
+		hasVocabFlags := false
+		fs.Visit(func(f *flag.Flag) {
+			if f.Name != "project" {
+				hasVocabFlags = true
+			}
+		})
+		if hasVocabFlags {
+			fmt.Fprintln(os.Stderr, "vocab flags are not supported for standalone projects")
+			os.Exit(2)
+		}
+		if err := p.Check(); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+		fmt.Println(p.Name, "check OK")
+		return
 	}
 	if err := mobile.Check(mobile.CheckOptions{
 		Backend:  *backend,
@@ -75,6 +132,24 @@ func cmdMobileServe(args []string) {
 }
 
 func cmdMobileBuild(args []string) {
+	fs := flag.NewFlagSet("mobile build", flag.ExitOnError)
+	dir := projectFlag(fs)
+	fs.Usage = func() {
+		fmt.Fprintln(os.Stderr, `USAGE: kylix mobile build [--project DIR] host
+       kylix mobile build [--project DIR] android amd64|arm64
+       kylix mobile build [--project DIR] ios simulator|device
+
+The host target requires a standalone project with mobile.json.`)
+	}
+	fs.Parse(args)
+	args = fs.Args()
+	if p := mobileProject(*dir); p != nil {
+		if err := p.Build(args, os.Stdout); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+		return
+	}
 	if len(args) != 2 {
 		fmt.Fprintf(os.Stderr, "USAGE: kylix mobile build android amd64|arm64\n       kylix mobile build ios simulator|device\n")
 		os.Exit(2)
@@ -119,7 +194,14 @@ func cmdMobileArtifact(args []string) {
 func mobileUsage() {
 	fmt.Printf(`USAGE: kylix mobile <command>
 
-Flashcard (apps/vocab) commands. One implementation, shared with the .sh scripts.
+STANDALONE LIBRARIES:
+    new <directory>                         Create mobile.json, core.klx and core.h
+    check [--project DIR]                   Check project sources
+    build [--project DIR] host              Build and verify a host library
+    build [--project DIR] android amd64|arm64
+    build [--project DIR] ios simulator|device
+
+Without --project or a local mobile.json, check/build use apps/vocab.
 
 COMMANDS:
     doctor                 Required tools, Android NDK, macOS-only iOS, libs this example does not use

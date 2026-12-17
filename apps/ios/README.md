@@ -9,3 +9,5 @@ SwiftUI + Swift Package 薄壳：登录，然后列出 Notes。业务协议在 `
 bash apps/ios/build_core.sh simulator
 cd apps/ios && xcodegen generate && open KylixAdmin.xcodeproj
 ```
+
+在空白模拟器上验证应用交互，见 [iOS 界面测试](../../docs/MOBILE_APPS.md#ios-ui-tests)。

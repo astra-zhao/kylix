@@ -20,6 +20,9 @@
   "activationEvents": [
     "onLanguage:kylix"
   ],
+  "dependencies": {
+    "vscode-languageclient": "^8.1.0"
+  },
   "main": "./extension.js",
   "contributes": {
     "languages": [{
@@ -38,6 +41,10 @@
       "path": "./snippets/kylix.json"
     }],
     "commands": [
+      {
+        "command": "kylix.debugAtCursor",
+        "title": "Kylix: Debug at Cursor"
+      },
       {
         "command": "kylix.compile",
         "title": "Kylix: Compile File",
@@ -72,6 +79,11 @@
       ],
       "editor/context": [
         {
+          "command": "kylix.debugAtCursor",
+          "when": "resourceLangId == kylix",
+          "group": "kylix@3"
+        },
+        {
           "command": "kylix.compile",
           "when": "resourceLangId == kylix",
           "group": "kylix@1"
@@ -88,7 +100,7 @@
       "properties": {
         "kylix.compiler.path": {
           "type": "string",
-          "default": "kylix",
+          "default": "",
           "description": "Path to the Kylix compiler executable (or set KYLIX_PATH env var)"
         },
         "kylix.lsp.enabled": {

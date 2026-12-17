@@ -215,7 +215,7 @@ struct RootView: View {
         var resp = try await getBearer(url: base + KylixCore.notesPath(), authorization: KylixCore.authHeader(token: token))
         var parsed = try jsonObject(KylixCore.parseList(status: Int64(resp.status), body: resp.body))
         var ok = parsed["ok"] as? Bool ?? false
-        if !ok && (parsed["relogin"] as? Bool) == true && (try await refresh(base: base)) {
+        if !ok, (parsed["relogin"] as? Bool) == true, try await refresh(base: base) {
             resp = try await getBearer(url: base + KylixCore.notesPath(), authorization: KylixCore.authHeader(token: token))
             parsed = try jsonObject(KylixCore.parseList(status: Int64(resp.status), body: resp.body))
             ok = parsed["ok"] as? Bool ?? false

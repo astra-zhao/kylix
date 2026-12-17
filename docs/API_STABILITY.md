@@ -1,4 +1,4 @@
-# API 稳定性承诺（v0.16.0 → 1.0.0）
+# API 稳定性承诺（v0.18.0 → 1.0.0）
 
 > v0.9.0 起进入 1.0.0-rc 打磨阶段。本文档划定 **1.0.0 将冻结的公开 API 面**，
 > 以及冻结后的破坏性变更 / 弃用流程约定。1.0.0 发布时本文档即生效。
@@ -35,12 +35,14 @@ flag 面（全部经 Go `flag` 包定义，`-flag` 与 `--flag` 双形式等价�
 | `test` | `-v` `-tap` `-dir` `-filter` `-backend auto\|go\|llvm` |
 | `bench` | `-count N` `-mem` |
 | `doc` | `-out DIR` `-stdout` `-openapi` `-title` `-api-version` |
-| `debug` | `-headless` `-port N` `-keep` |
+| `debug` | `-headless` `-port N` `-keep` `-break LINE` `-build-only PATH` |
 | `publish` | `-version` `-registry URL` `-token T`（或 `KYLIX_TOKEN` 环境变量） |
 
 约定细节同样冻结：`--backend auto` 的探测顺序（有 Go 走 Go，否则 LLVM 回退）、
 `kylix run` 无 Go 环境产出原生二进制的行为、`kylix doctor` 的退出码语义
 （缺必需工具非零，advisory 项不失败）。
+
+v0.18.0 增加 `mobile new DIR`、`mobile check [--project DIR]` 和 `mobile build [--project DIR] host|android ABI|ios KIND`。独立项目配置见 [mobile.json](v0.18.0.md)。调试器的 `--headless`、`--break`、`--build-only` 互斥，监听地址为 127.0.0.1。
 
 **`kylix mobile`**（v0.16.0，面向 `apps/vocab`）：`doctor`、`check`、`serve`、
 `build android amd64|arm64`、`build ios simulator|device`。非空的

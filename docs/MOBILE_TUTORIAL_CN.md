@@ -4,6 +4,8 @@
 
 你不需要会 Pascal，也不需要先读编译器内部。会把命令复制到终端、会看终端里打出来的字，就可以开始。
 
+> v0.18.0 补充验证（2026-12-17）：在 Apple Silicon 和 Xcode 27.3 上，iPhone 16 模拟器成功加载首张词卡并翻页。参见 [iOS 界面测试](MOBILE_APPS.md#ios-ui-tests)。Android 14 ARM64 模拟器也已通过加载、翻页、标记和复习测试，见 [Android 界面测试](MOBILE_APPS.md#android-ui-tests)。下文中未运行模拟器的说明仅对应原 Linux 环境。
+
 以下记录基于 **v0.16.0**（2026-10-11）。v0.17.0 从源码构建后显示 `Kylix 0.17.0`。v0.16.0 的 `./kylix version` 打印 `Kylix 0.16.0`。命令的逐项说明在 [MOBILE_COMMANDS.md](MOBILE_COMMANDS.md)。
 
 主练习是 `apps/vocab/`。登录和 Notes 是另一套示例，放在文末的进阶里，只告诉你去哪看，不在这里重做。
@@ -316,7 +318,7 @@ NDK 还没装也可以跑。没装时最后一行仍是 ready，第 4 章不需�
 
 ### 这一章做完时
 
-- [ ] `./kylix version` 与所选源码版本一致（`0.16.0` 或 `0.17.0`）
+- [ ] `./kylix version` 与所选源码版本一致（`0.16.0`、`0.17.0` 或 `0.18.0`）
 - [ ] `./kylix mobile doctor` 的最后一行是 `vocab tools are ready`
 
 ---

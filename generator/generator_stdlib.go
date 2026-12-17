@@ -11,6 +11,7 @@ import (
 	"kylix/ast"
 	"kylix/internal/bootapi"
 	"kylix/internal/entitymetaapi"
+	"slices"
 )
 
 // stdlibModuleFuncs maps module name → set of exported function names.
@@ -286,3 +287,20 @@ func (g *Generator) writeArgList(args []ast.Expression) {
 func HasStdlibModule(module string) bool { return stdlibModuleFuncs[module] != nil }
 
 func StdlibExports(module, name string) bool { return stdlibModuleFuncs[module][name] }
+
+// StdlibNames returns sorted module names for an empty module, or a copy of
+// one module's exported function names. Editors need no source checkout.
+func StdlibNames(module string) []string {
+	var names []string
+	if module == "" {
+		for name := range stdlibModuleFuncs {
+			names = append(names, name)
+		}
+	} else {
+		for name := range stdlibModuleFuncs[module] {
+			names = append(names, name)
+		}
+	}
+	slices.Sort(names)
+	return names
+}

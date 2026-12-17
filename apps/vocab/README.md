@@ -40,3 +40,7 @@ open KylixVocab.xcodeproj
 ```
 
 模拟器的服务器默认是 `http://127.0.0.1:8091`。`xcodegen` 用 `brew install xcodegen`，它生成工程，不参与链接 `.a`。
+
+在空白模拟器上验证应用交互，见 [iOS 界面测试](../../docs/MOBILE_APPS.md#ios-ui-tests)。
+
+使用 Android 14 ARM64 模拟器执行自动化测试，见 [Android 界面测试](../../docs/MOBILE_APPS.md#android-ui-tests)。两个示例均需要 NDK 26.3.11579264 和 CMake 3.22.1。

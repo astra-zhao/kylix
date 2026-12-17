@@ -4,13 +4,12 @@
 
 ### 1. 打开 VS Code
 ```bash
-code /Users/astra/Documents/ai/learn/kylix/vscode-ext
+code ./vscode-ext
 ```
 
 ### 2. 安装依赖
-在终端中运行：
+在 VS Code 的 `vscode-ext` 目录中运行
 ```bash
-cd /Users/astra/Documents/ai/learn/kylix/vscode-ext
 npm install
 ```
 
@@ -32,7 +31,8 @@ npm install -g @vscode/vsce
 
 ### 2. 打包扩展
 ```bash
-cd /Users/astra/Documents/ai/learn/kylix/vscode-ext
+cd vscode-ext
+npm install
 vsce package
 ```
 这会生成 `kylix-1.0.0.vsix` 文件
@@ -129,7 +129,7 @@ code test.klx
 
 ### 1. 打开扩展项目
 ```bash
-code /Users/astra/Documents/ai/learn/kylix/vscode-ext
+code ./vscode-ext
 ```
 
 ### 2. 设置断点

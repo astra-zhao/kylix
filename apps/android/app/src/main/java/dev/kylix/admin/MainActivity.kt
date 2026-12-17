@@ -46,6 +46,7 @@ class MainActivity : Activity() {
         }
 
         fun showList(text: String) {
+            password.text.clear()
             loginBox.visibility = View.GONE
             listBox.visibility = View.VISIBLE
             notes.text = text

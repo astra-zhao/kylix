@@ -1,14 +1,16 @@
 # Kylix - Modern Pascal Language
 
 [![Official Site](https://img.shields.io/badge/official-kylix.top-4f6ef7.svg)](https://kylix.top)
-[![中文文档](https://img.shields.io/badge/lang-中文-red.svg)](SUMMARY.md)
-[![Version](https://img.shields.io/badge/version-0.17.0-blue.svg)](CHANGELOG.md)
-[![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+[![中文文档](https://img.shields.io/badge/lang-中文-red.svg)](README_CN.md)
+[![Version](https://img.shields.io/badge/version-0.18.0-blue.svg)](CHANGELOG.md)
+[![License](https://img.shields.io/badge/license-MIT-green.svg)](#license)
 [![Self-Hosting](https://img.shields.io/badge/self--hosting-100%25-brightgreen.svg)](ROADMAP.md)
 
 Kylix is a modern reimagining of Pascal, designed to compile to Go or to native binaries via the LLVM backend. It combines the clarity and simplicity of Pascal with modern language features, and ships with a full IDE toolchain and editor integrations.
 
 > 🌐 **Official Website**: [https://kylix.top](https://kylix.top) — interactive docs, live examples, and the full feature showcase.
+>
+> **[v0.18.0](docs/v0.18.0.md)** adds standalone mobile libraries, context-aware completion and source breakpoints. [Download v0.18.0](https://github.com/astra-zhao/kylix/releases/tag/v0.18.0).
 >
 > **[v0.17.0](docs/v0.17.0.md)** fixes adjacent comments, incomplete input diagnostics, standard library lookup, bootstrap exit codes and desktop LLVM library selection.
 
@@ -54,11 +56,11 @@ Kylix is a modern reimagining of Pascal, designed to compile to Go or to native 
 >
 > 🚀 **v0.6.0**: Performance benchmarks + LLVM `-O2` verification (575 ms vs 11.5 s at `-O0`).
 >
-> 🔥 **v0.5.9**: 多态 gate 缺口修复 + KylixBoot 注解自动装配移植完成 — 宿主编译器与 bootstrap 编译器对 `src/*.klx` 的基类发射收敛为一致（`type TNode interface`；3 处根因：GenerateClassDecl interface 分支 / CollectClassTypes 无条件填充 ClassIsBaseStr / 类型表达式多态分支发 ident.Value）；#4 KylixBoot autowire（`[Controller]`/`[Get]`/`[Inject]` 路由/DI 装配）+ #5 ORM 注解（`[Entity]`/`[Repository]`/`[Query]` → ToRow/FromRow + FindAll/FindById/Save/DeleteById + Query 方法）移植到 `src/generator.klx`。self-reproduction 不动点保持（`self_gen2 ≡ self_gen3`，7388 行逐字节一致），bootstrap 编译 51 教程 **51/51**，go test 16 包全绿。详见 [CHANGELOG.md](CHANGELOG.md)。
+> 🔥 **v0.5.9** — The host and bootstrap compilers now emit matching base interfaces (`type TNode interface`) for `src/*.klx`. Fixes cover GenerateClassDecl, ClassIsBaseStr in CollectClassTypes and polymorphic type names. KylixBoot routing and injection (`[Controller]`, `[Get]`, `[Inject]`) and ORM generation (`[Entity]`, `[Repository]`, `[Query]`, ToRow/FromRow, FindAll/FindById/Save/DeleteById and query methods) landed in `src/generator.klx`. `self_gen2 ≡ self_gen3` across 7,388 lines. All **51/51** tutorials and 16 test packages passed. See [CHANGELOG.md](CHANGELOG.md).
 >
-> 🔥 **v0.5.8**: Runtime 正确性达成 51/51 — 泛型类静态数组 array[0..N] of T 误发为 []T 动态切片 → Items len=0 → Push panic。修复 GenerateTypeExpression 按 Dynamic 区分静态 [Size]T 与动态 []T。example21 runtime 正确。self-reproduction 不动点保持。go test 16 包全绿，教程 **51/51 (100%)**。详见 [CHANGELOG.md](CHANGELOG.md)。
+> 🔥 **v0.5.8** — GenerateTypeExpression now uses the Dynamic flag to distinguish fixed arrays `[Size]T` from slices `[]T` in generic classes. This fixes a Push panic caused by an empty Items slice in example21. Self-reproduction remained stable. All 16 test packages and **51/51** tutorials passed. See [CHANGELOG.md](CHANGELOG.md).
 >
-> 🔥 **v0.5.7**: LLVM backend bootstrap self-host achieves **51/51 (100%)** — the bootstrap source `src/*.klx` (7 files, 5250 lines) compiles via the LLVM backend into a native binary `main_self` (**no Go dependency**), which compiles all 51 tutorial examples producing Go code that `go build` succeeds and **runs correctly**. This release fixes 28 codegen bugs + porting gaps across three categories: (1) LLVM codegen bugs (Exit/funcExit, bare method calls, string concat overflow, null guards, htab_get, map undef, repeat NextToken, Exception order); (2) Porting gaps (record/enum value types, stdlib function dispatch + error wrapping, KylixBoot types, lambda, string escaping, multi-return, generics TStack<Integer>, validation stub, unit interface/implementation); (3) Debugging techniques (lldb by function name, main.ll IR, in-repo sweep, no-underscore filenames, multi-file unit build, generic `>` not consumed). go test 16 packages green, tutorials **51/51 (100%)**. See [CHANGELOG.md](CHANGELOG.md).
+> 🔥 **v0.5.7**: LLVM backend bootstrap self-host achieves **51/51 (100%)** — the bootstrap source `src/*.klx` (7 files, 5250 lines) compiles via the LLVM backend into a native binary `main_self` (**no Go dependency**), which compiles all 51 tutorial examples producing Go code that `go build` succeeds and **runs correctly**. This release fixes 28 codegen bugs + porting gaps across three categories: (1) LLVM codegen bugs (Exit/funcExit behind the v0.5.5 integer parsing failure, bare method calls, string concat overflow, null guards, htab_get, map undef, repeat NextToken, Exception order); (2) Porting gaps (record/enum value types, stdlib function dispatch + error wrapping, KylixBoot types, lambda, string escaping, multi-return, generics TStack<Integer>, validation stub, unit interface/implementation); (3) Debugging techniques (lldb by function name, main.ll IR, in-repo sweep, no-underscore filenames, multi-file unit build, generic `>` not consumed). go test 16 packages green, tutorials **51/51 (100%)**. See [CHANGELOG.md](CHANGELOG.md).
 >
 > 🔥 **v0.5.4**: LLVM backend self-hosting compiles — the bootstrap source `src/*.klx` (7 files, 5250 lines) now compiles via the LLVM backend into a native binary `kylix_self_llvm` (127KB, **no Go dependency**), advancing the KylixRT milestone ("LLVM backend can compile the Kylix compiler itself"). IR generation succeeds (736KB) → llc passes → links to native binary → runs exit 0 producing Go code (with real newlines + WriteLn statement recognition + is/as runtime type dispatch). This release fixes 20+ LLVM backend gaps (type system, global variables, record support, external methods, is/as runtime RTTI, map value typing, builtins). go test 16 packages green, tutorials **51/51 (100%)**. See [CHANGELOG.md](CHANGELOG.md).
 >
@@ -66,9 +68,9 @@ Kylix is a modern reimagining of Pascal, designed to compile to Go or to native 
 >
 > 🎉 **v0.5.2**: Self-hosting compiler builds — the bootstrap source `src/*.klx` (7 files, 5250 lines) now compiles into a runnable `kylix_self` binary (208 Go build errors → 0). Opt-in polymorphic base-class → interface codegen (programs using `is`/`as` emit base classes as empty interfaces; others keep struct embedding for field inheritance → no tutorial regression) + `Args` builtin. `kylix_self` runs and emits 5238 lines of Go compiler code. go test 16 packages green, tutorials **51/51 (100%)**.
 >
-> 🎉 **v0.5.1**: 完成 Variant 运行时 — `map[String]Variant` 真实化（htab 值槽存 Variant box，`m['pi']=3.14` 按 `variant_compare` 标签派发，JsonDecodeMap 产出真实 Variant map，JsonGet\* 全部 unbox）+ Variant 算术（`variant_add/sub/mul/div` 按标签派发，`+` 字符串拼接/双 int→int/else double）+ `n := v` 解箱（coerceValue variant→concrete）。LLVM 测试 274，教程通过率 **51/51 (100%)**。
+> 🎉 **v0.5.1** — Variant maps now store boxed values, compare by tag and support JsonDecodeMap and unboxing through JsonGet functions. Variant arithmetic dispatches by tag, with string concatenation for `+`, integer results for two integers and doubles otherwise. Assignments such as `n := v` unbox through coerceValue. 274 LLVM tests and **51/51** tutorials passed.
 
-> 🎉 **v0.5.0**: Variant 运行时 — boxed-pointer `{tag, payload}` 动态值（标量 `var v: Variant` + `array of Variant`），赋值按类型装箱、比较按标签派发、`WriteLn` 按标签打印；jsonutil `JsonGetArray` 升级为类型标签化 Variant 切片（与 Go json float64 对齐 → 双端 parity）；顺带修复 `Length(arr)` 路由。LLVM 测试 266，教程通过率 **50/50 (100%)**。
+> 🎉 **v0.5.0** — Variant scalars and arrays use boxed `{tag, payload}` pointers. Assignment boxes by type, while comparison and WriteLn dispatch by tag. JsonGetArray now returns tagged Variants with numeric behavior matching Go JSON float64 values. Fixed `Length(arr)` dispatch. 266 LLVM tests and **50/50** tutorials passed.
 
 ## Features
 
@@ -98,8 +100,11 @@ Kylix is a modern reimagining of Pascal, designed to compile to Go or to native 
 - **Benchmarking**: `kylix bench` — measure performance of `Bench*` procedures (`--backend=llvm` supported)
 - **Documentation**: `kylix doc` — generate Markdown from `//` doc comments
 - **Type Checking**: Enhanced with error codes (KLX001–499), recovery, and "did you mean?" suggestions
-- **LSP Server**: Full IDE support with completion, hover, diagnostics, and signature help
+- **LSP Server**: Full IDE support with completion, hover, diagnostics, signature help and incremental sync (v0.2.3).
 - **Package Manager**: `kylix add`, `kylix remove`, `kylix publish` for dependency management
+- **REPL** supports multiline input, tab completion, `:load` and `:type` (v0.2.3).
+- **Debugger** integrates with Delve via `kylix debug` (v0.2.3).
+- **WebAssembly** builds with `kylix build --wasm` (v0.2.3).
 - **WASI**: `kylix build --wasi` — compile to WebAssembly System Interface (v0.3.0-alpha)
 - **LLVM Backend**: `kylix build --backend=llvm` — native code without Go toolchain. **All 57 tutorials compile and run on the LLVM backend (100%)** — Go backend sweep 58/58 (the multi-file module example counts twice), with per-instruction DWARF debug info (`-g`, LLDB line-stepping + variable inspection, including class methods/lambdas via DISubprogram and block scopes via DILexicalBlock), generic class methods (TStack<T>.Push/Pop), static arrays with real lower bounds, and a growing stdlib with real IR implementations: db (DbOpen/DbExec/DbQueryScalar/**DbQueryRows**), **websocket** (RFC 6455 client+server), jwt (HS256), httpclient, sysutil, datetime, jsonutil, crypto (incl. **PBKDF2**, v0.10.0), encoding, cache, boot, plus pure-Kylix units compiled from one source to all three backends: **regex** (backtracking engine, v0.7.1), **stringutil** (v0.8.0), **template_engine** with layout/partials (v0.9.0). Also: `--target` cross-compilation (v0.6.2), `--llvm-opt=2` optimization channel, **`--gc=boehm`** (v0.10.0, opt-in Boehm GC), `kylix doctor` environment preflight, and **`--emit-llvm`** (v0.6.9) — the bootstrap compiler's own IR output, which is the basis of the no-Go self-hosting loop.
 - **Bootstrap, No-Go Loop (v0.6.9)**: the compiler's own source (`src/*.klx`) emits LLVM IR, links into a native `gen2` compiler with zero Go dependency, and iterates to a **byte-identical IR fixed point** (gen1 ≡ gen2, ~267k lines). The stdlib ships to the bootstrap as baked IR data (`src/stdlib_ir.klx`). **Tutorial sweep 57 PASS + 1 SKIP** (bootstrap-vs-host byte-diff, `scripts/test_bootstrap_all.sh`; the skip is example60's launch+curl E2E, itself lifted in v0.9.0 via the bootstrap boot server).
@@ -112,25 +117,29 @@ Kylix is a modern reimagining of Pascal, designed to compile to Go or to native 
 - **ORM Annotations**: `[Entity]`/`[Column]`/`[PrimaryKey]`/`[Repository]`/`[Query]` declarative data layer (v0.3.2)
 - **Annotation Diagnostics**: KLX207–KLX213 framework contract errors (v0.3.2)
 
+- **Localization** supports Chinese diagnostics with `KYLIX_LANG=zh` (v0.2.3).
+
 ## Installation
 
 ### Option 1: Download a prebuilt binary (GitHub Release)
 
-Every release ships these assets:
+The v0.18.0 release includes the following files.
 
 | Asset | What it is |
 |---|---|
 | `kylix-linux-amd64` / `kylix-linux-arm64` / `kylix-darwin-amd64` / `kylix-darwin-arm64` / `kylix-windows-amd64.exe` | the `kylix` CLI (single Go binary — Go backend built in; LLVM backend needs a local toolchain, see below) |
 | `kylix-bootstrap-linux-amd64.tar.gz` / `kylix-bootstrap-macos-arm64.tar.gz` | the **bootstrap compiler** `main_self` — Kylix compiled by itself, a pure native binary with **no Go at runtime** + a `USAGE.md` ([docs/BOOTSTRAP_USAGE.md](docs/BOOTSTRAP_USAGE.md)) |
+| `kylixadmin-linux-amd64` / `kylixadmin-darwin-arm64` | KylixAdmin server binaries |
+| `SHA256SUMS` | SHA-256 checksums for the ten downloads |
 | `llvm-mingw-ucrt-x86_64.zip` | Windows-native LLVM toolchain for the LLVM backend on Windows (llc/opt/clang + mingw-w64 sysroot) |
 
 **Linux / macOS** (pick the asset matching your platform):
 
 ```bash
-gh release download v0.10.0 -p 'kylix-linux-amd64'    # or from the Releases page
+gh release download v0.18.0 -R astra-zhao/kylix -p 'kylix-linux-amd64'    # or from the Releases page
 mv kylix-linux-amd64 kylix && chmod +x kylix
 sudo mv kylix /usr/local/bin/    # or any directory on PATH
-./kylix doctor                   # verify go / llc / clang / opt / sqlite3 / curl / openssl
+kylix doctor                     # verify go / llc / clang / opt / sqlite3 / curl / openssl
 ```
 
 macOS notes:
@@ -169,14 +178,15 @@ hello.klx`) with no Go toolchain installed; the IR is then lowered with
 
 ```bash
 # Clone the repository
+# Requires Go 1.25 or later
 git clone https://github.com/astra-zhao/kylix.git
 cd kylix
 
 # Build the compiler
-go build -o kylix cmd/kylix/main.go
+go build -o kylix ./cmd/kylix
 
 # Add to PATH (optional)
-export PATH=$PATH:$(pwd)
+export PATH="$PWD:$PATH"
 ```
 
 The **Go backend** (default) needs a Go toolchain. The **LLVM backend**
@@ -198,19 +208,13 @@ still works. Cross-compile with `--target`: `kylix build --backend=llvm --target
 
 ## Quick Start
 
+With `kylix` on your PATH, create a project and run it from its directory.
+
 ```bash
-# Create a new project
-./kylix new myapp
+kylix new myapp
 cd myapp
-
-# Compile and run
-./kylix run
-
-# Check syntax
-./kylix check
-
-# Format code
-./kylix fmt
+kylix check
+kylix run
 ```
 
 ## CLI Commands
@@ -223,14 +227,15 @@ kylix build --wasi     # Compile to WASI (wasip1/wasm, Go 1.21+)
 kylix build --backend=llvm  # Compile via LLVM native backend
 kylix build --backend=llvm --llvm-opt=2  # Optimized LLVM build (-O2)
 kylix run              # Compile and run
-kylix check            # Syntax check (no code generation)
+kylix check            # Check syntax and types across files
 kylix fmt              # Format source files
 kylix repl             # Interactive REPL
 kylix lsp              # Start LSP server (for editors)
 kylix test             # Run tests (*_test.klx; --backend=llvm runs them without Go)
 kylix bench            # Run benchmarks (*_bench.klx; --backend=llvm supported)
 kylix doc              # Generate Markdown docs from // comments
-kylix debug            # Delve debugger integration (needs dlv)
+kylix mobile help      # Standalone libraries and the flashcard example
+kylix debug main.klx   # Delve debugger integration (needs dlv)
 kylix add <pkg>        # Add a dependency package
 kylix remove <pkg>     # Remove a dependency package
 kylix publish          # Publish package to registry
@@ -238,6 +243,29 @@ kylix doctor           # Environment preflight (go / llc / clang / opt / libs)
 kylix version          # Show version
 kylix help             # Show help
 ```
+
+### Standalone mobile libraries
+
+Run these commands from the parent directory. The first three create, check and build a native library with a C header. Android needs the NDK. iOS needs macOS and Xcode.
+
+The Android CI job uses NDK r26d (26.3.11579264). Run `kylix mobile doctor` to check discovery. See [NDK setup](docs/v0.18.0.md#ndk).
+
+```bash
+kylix mobile new Calc
+kylix mobile check --project Calc
+kylix mobile build --project Calc host
+kylix mobile build --project Calc android arm64
+kylix mobile build --project Calc android amd64
+kylix mobile build --project Calc ios simulator
+```
+
+Edit `Calc/mobile.json` to select sources and required exports. Outputs go to `Calc/build/`. Inside `Calc`, omit `--project Calc`. The scaffold produces libraries for an existing app, without a UI or signing configuration. See the [mobile command guide](docs/MOBILE_COMMANDS.md).
+
+On an Android 14 ARM64 emulator, KylixAdmin passed sign-in and sign-out tests. The flashcard app loaded cards, advanced to the next word, marked a word as known and excluded it from review. See [Android UI tests](docs/MOBILE_APPS.md#android-ui-tests).
+
+On an iPhone 16 simulator running iOS 27.3, KylixAdmin passed sign-in and sign-out tests. The flashcard app loaded the first card and advanced to the next. See [iOS UI tests](docs/MOBILE_APPS.md#ios-ui-tests).
+
+[Simulator tests](docs/v0.18.0.md#simulator-tests) run a C program against the generated library and check that `core_add(20, 22)` returns `42`.
 
 ## Examples
 
@@ -404,6 +432,34 @@ begin
 
   app.listen();
 end.
+```
+
+### Testing (v0.2.0+)
+```pascal
+// math_test.klx
+unit math_test;
+uses math;
+
+procedure Setup;
+begin
+  // Runs before each test
+end;
+
+procedure Teardown;
+begin
+  // Runs after each test (defer)
+end;
+
+procedure TestAdd;
+begin
+  Assert(Add(2, 3) = 5, 'expected 2+3=5');
+end;
+```
+
+```bash
+$ kylix test --filter Add math_test.klx
+  ok  TestAdd
+1 passed, 0 failed (filter: "Add")
 ```
 
 ## Standard Library
@@ -732,7 +788,7 @@ WriteLn(IntToStr(client.StatusCode()));
 
 ### WASI (`wasi`) — v0.3.0-alpha
 
-Portable system interface for WASI runtimes (Wasmtime, Node.js, Cloudflare Workers).
+Portable system interface for WASI runtimes (Wasmtime, Node.js, Cloudflare Workers). The Go path uses `kylix build --wasi` (`GOOS=wasip1`). For logic without the DOM, use `kylix build --backend=llvm --target wasi/wasm32`. See [docs/WASI.md](docs/WASI.md).
 
 ```pascal
 uses wasi;
@@ -903,6 +959,26 @@ type
 
 Annotations parse at the AST level (`ast.Attribute`), attach to `ClassDecl`/`TypeDecl`/`FunctionDecl`/`VarDecl`, and are designed for v3.2's auto-route registration + ORM code generation.
 
+### Standard library units written in Kylix
+
+These units live in `stdlib/src`. Pass the required unit files to the compiler before the program file.
+
+| Module | Examples |
+|---|---|
+| `strutil` | Reverse, StartsWith, EndsWith, Contains, PadLeft, PadRight |
+| `mathutil` | Abs, Min, Max, Pow, Gcd, Lcm, Factorial, IsPrime |
+| `arrayutil` | Sum, Product, MinValue, MaxValue, Contains, IndexOf, Reverse |
+| `collections` | TIntList with Count, Get, Add, Clear, IsEmpty, Sum |
+
+```pascal
+uses strutil, mathutil;
+
+WriteLn(Reverse('hello'));      // olleh
+WriteLn(IsPrime(17));            // true
+WriteLn(Pow(2, 10));             // 1024
+WriteLn(PadLeft('42', 5, '0'));  // 00042
+```
+
 ## Language Reference
 
 ### Types
@@ -939,94 +1015,44 @@ Annotations parse at the AST level (`ast.Attribute`), attach to `ClassDecl`/`Typ
 
 ## Project Structure
 
-```
+The host compiler lives in `cmd/kylix` and `pkg/compiler`. The self-hosted compiler lives in `src`.
+
+```text
 kylix/
-├── cmd/kylix/          # CLI entry point
+├── cmd/kylix/
+├── token/  lexer/  ast/  parser/  generator/
 ├── pkg/
-│   ├── compiler/       # Compilation API
-│   ├── project/        # Project management (kylix.toml)
-│   ├── pkgmgr/         # Package manager (add/install/remove/publish)
-│   ├── llvmgen/        # LLVM native backend (v0.3.0-alpha)
-│   │   ├── codegen.go      # Generator core, SSA, string pool
-│   │   ├── expr.go         # Expression codegen
-│   │   ├── stmt.go         # Statement codegen
-│   │   ├── class.go        # Class/vtable codegen
-│   │   └── compile.go      # Full pipeline: AST → binary
-│   ├── wasi/           # WASI system interface (v0.3.0-alpha)
-│   │   ├── wasi.go         # Package doc
-│   │   ├── wasi_stub.go    # Non-WASI stub (local testing)
-│   │   └── wasi_wasip1.go  # WASI native implementation
-│   ├── formatter/      # Source formatter
-│   │   ├── formatter.go       # core + declaration formatting
-│   │   ├── formatter_stmt.go  # statement formatting
-│   │   └── formatter_expr.go  # expression + type formatting
-│   ├── lsp/            # Language Server Protocol
-│   │   ├── server.go              # JSON-RPC transport + dispatch
-│   │   ├── handler_completion.go  # completion + hover
-│   │   └── handler_navigation.go  # definition, refs, rename, formatting
-│   └── repl/           # Interactive REPL
-├── registry/           # Package registry server (v0.3.0-alpha)
-│   ├── internal/
-│   │   ├── api/        # REST API handlers
-│   │   ├── auth/       # Bearer token auth
-│   │   ├── db/         # SQLite/PostgreSQL store
-│   │   └── models/     # Data models
-│   └── web/templates/  # htmx + Tailwind CSS frontend
-├── stdlib/             # Standard library
-│   ├── web.go          # Web framework
-│   ├── orm.go          # Database connection + transaction
-│   ├── orm_query.go    # QueryBuilder fluent API
-│   ├── orm_migrate.go  # ORM CRUD + MigrationManager
-│   ├── http_client.go  # THttpClient + one-shot helpers (v0.3.0-alpha)
-│   ├── klx/            # LSP declaration files
-│   │   ├── sysutil.klx
-│   │   ├── datetime.klx
-│   │   ├── regex.klx
-│   │   ├── jsonutil.klx
-│   │   ├── httpclient.klx
-│   │   └── wasi.klx
-│   └── src/            # Pure Kylix stdlib implementations
-│       ├── strutil.klx, mathutil.klx, arrayutil.klx
-│       ├── collections.klx, stringbuilder.klx, resulttype.klx, iter.klx
-│       ├── jsonutil.klx, regex.klx, datetime.klx  # Phase 4 (v0.3.0-alpha)
-│       ├── httpclient.klx, wasi.klx               # Phase 5 (v0.3.0-alpha)
-│       └── ...
-├── token/              # Token definitions
-├── lexer/              # Lexical analyzer
-├── ast/                # AST node definitions
-├── parser/             # Pratt parser (split by concern)
-│   ├── parser.go       # core: Parser struct, ParseProgram
-│   ├── parser_decl.go  # var, const, type, function, class declarations
-│   ├── parser_stmt.go  # if, for, while, try, match, raise, ...
-│   └── parser_expr.go  # expressions, literals, types
-├── generator/          # Go code generator (split by concern)
-│   ├── generator.go        # core: Generate/GenerateMulti, pre-scan
-│   ├── generator_types.go  # class, interface, variant, enum, function codegen
-│   ├── generator_stmt.go   # statement codegen
-│   └── generator_expr.go   # expression codegen
-├── src/                # Self-hosting compiler source (.klx)
-│   ├── token.klx
-│   ├── ast.klx
-│   ├── lexer.klx
-│   ├── parser.klx      # TParser — all methods (2423 lines, not yet split)
-│   ├── generator.klx   # TGenerator — all methods (1702 lines, class body)
-│   ├── llvmgen.klx     # TLLVMGenerator — bootstrap LLVM emitter
-│   ├── stdlib_ir.klx   # Baked stdlib IR data (v0.6.9, auto-generated)
-│   ├── error.klx
-│   └── main.klx
-├── examples/           # Example programs
-│   ├── complete-tutorial/  # 56 progressive tutorial examples
-│   ├── wasi-hello/     # WASI Hello World (Wasmtime/Node.js)
-│   └── cloudflare-worker/  # Cloudflare Workers HTTP handler
-├── vscode-ext/         # VS Code extension
-├── jetbrains-plugin/   # JetBrains plugin (TextMate + LSP4IJ, v0.6.7)
-├── scripts/            # Tooling (test_bootstrap_all.sh, extract_stdlib_ir.py)
-└── docs/               # Documentation
+│   ├── compiler/  llvmgen/  mobile/  wasi/
+│   ├── lsp/  formatter/  docgen/  i18n/
+│   ├── project/  pkgmgr/  repl/  testrunner/
+│   └── boot/  openapi/
+├── src/
+├── stdlib/
+├── apps/
+│   ├── admin/  shared/  android/  ios/
+│   └── vocab/
+├── vscode-ext/  jetbrains-plugin/
+├── registry/
+└── examples/  benchmarks/  scripts/  docs/
 ```
 
 ## Editor Integration
 
+### Completion and debugging
+
+Type `uses cry` to suggest `crypto`. After `uses sysutil;`, type `FileEx` to suggest `FileExists`. For a local class instance, type `p.` to see its members. From the repository root, use Delve to break on line 5 or build a debug executable without Delve.
+
+```bash
+kylix debug --break 5 examples/hello.klx
+kylix debug --build-only ./hello-debug examples/hello.klx
+```
+
+Use `continue` to reach the breakpoint and `next` to step. The output path must be new. For IDE attachment, `kylix debug --headless main.klx` listens on `127.0.0.1:2345`.
+
 ### VS Code
+
+In the extension from this tree, choose **Kylix: Debug at Cursor** on an executable line to start Delve in the terminal.
+
 The `vscode-ext/` directory contains a full VS Code extension with:
 - Syntax highlighting
 - Language configuration (brackets, comments, folding)
@@ -1063,7 +1089,7 @@ Kylix LSP supports any editor with LSP client:
 
 ## Documentation
 
-- [Beginner's Guide (中文)](docs/TUTORIAL_FOR_BEGINNERS_CN.md) - Zero-to-productive tutorial for first-time users
+- [Beginner's Guide (Chinese)](docs/TUTORIAL_FOR_BEGINNERS_CN.md) - Zero-to-productive tutorial for first-time users
 - [Getting Started](docs/GETTING_STARTED.md) - Environment setup and first steps
 - [IDE User Manual](docs/KYLIX_IDE_USER_MANUAL.md) - Complete CLI and editor guide
 - [Developer Guide](docs/KYLIX_DEV_GUIDE.md) - Architecture, internals, and contributing
@@ -1076,14 +1102,14 @@ Kylix LSP supports any editor with LSP client:
 - [LLVM Backend](docs/llvm-backend.md) - Native backend internals
 - [Self-Hosting Dev Guide](docs/SELFHOSTING_DEV_GUIDE.md) - How the bootstrap compiler works
 - [Mobile sample apps](docs/MOBILE_APPS.md) - Android / iOS shells, shared Kylix core, local verify commands
-- [Beginner mobile tutorial (中文)](docs/MOBILE_TUTORIAL_CN.md) - flashcards with `kylix mobile doctor / check / serve / build`
+- [Beginner mobile tutorial (Chinese)](docs/MOBILE_TUTORIAL_CN.md) - flashcards with `kylix mobile doctor / check / serve / build`
 - [`kylix mobile` commands](docs/MOBILE_COMMANDS.md) - doctor / check / serve / build (introduced in v0.16.0)
 - [Mobile DX notes](docs/MOBILE_DX.md) - v0.16.0 acceptance record
 - [WASI / wasm32](docs/WASI.md) - LLVM `wasm32-unknown-wasi` pure-logic target and the Go wasip1 import table
 
 ## Roadmap
 
-Builds from this tree report `0.17.0`. `kylix mobile doctor / check / serve / build` drives the flashcard example (`apps/vocab`); a pinned `ANDROID_NDK_HOME` is not replaced by `ANDROID_NDK_ROOT`. Beginner steps are in [docs/MOBILE_TUTORIAL_CN.md](docs/MOBILE_TUTORIAL_CN.md). Android and iOS sample shells still share `apps/shared/mobilecore.klx` and talk to KylixAdmin JSON routes ([mobile guide](docs/MOBILE_APPS.md)). CI gates Android `.so` and iOS `.a` artifacts, the vocab mobile commands, and LLVM `wasm32-unknown-wasi` (`--target wasi/wasm32`, [WASI guide](docs/WASI.md)). AES/PBKDF2 and httpclient stay unavailable on android/ios. Simulator and device taps are still manual. Next: **1.0.0**. The full roadmap lives in [ROADMAP.md](ROADMAP.md).
+Builds from this tree report `0.18.0`. `kylix mobile doctor / check / serve / build` drives the flashcard example (`apps/vocab`); a pinned `ANDROID_NDK_HOME` is not replaced by `ANDROID_NDK_ROOT`. Beginner steps are in [docs/MOBILE_TUTORIAL_CN.md](docs/MOBILE_TUTORIAL_CN.md). Android and iOS sample shells still share `apps/shared/mobilecore.klx` and talk to KylixAdmin JSON routes ([mobile guide](docs/MOBILE_APPS.md)). CI gates Android `.so` and iOS `.a` artifacts, the vocab mobile commands, and LLVM `wasm32-unknown-wasi` (`--target wasi/wasm32`, [WASI guide](docs/WASI.md)). AES/PBKDF2 and httpclient stay unavailable on android/ios. Simulator and device taps are still manual. Next: **1.0.0**. The full roadmap lives in [ROADMAP.md](ROADMAP.md).
 
 ## Cross-Platform Compilation
 
@@ -1116,13 +1142,17 @@ kylix build --target=darwin/amd64 main.klx
 
 # Linux ARM (Raspberry Pi, cloud ARM)
 kylix build --target=linux/arm64 main.klx
+
+# WebAssembly (browser/Node.js)
+kylix build --wasm main.klx
+kylix build --wasm --tinygo main.klx
 ```
 
 All cross-compilation runs on your local machine — no remote build servers needed.
 
-The final binary has no external dependencies. End users do not need Go or Kylix installed to run it.
+End users can run native binaries without installing Go or Kylix. Applications may require native libraries such as OpenSSL or SQLite.
 
-### LLVM Native Backend (v0.3.0-alpha → v0.6.9)
+### LLVM Native Backend (v0.3.0-alpha → v0.9.0)
 
 Kylix has an experimental LLVM backend that generates native binaries directly from the AST, bypassing the Go toolchain entirely.
 
@@ -1158,7 +1188,7 @@ end.
 
 Since Milestone 2, the LLVM backend also covers interfaces (fat pointers), generic class monomorphization, exceptions, lambdas/closures, Variant, DWARF debug info, and the KylixBoot annotation auto-wiring — see the LLVM backend page in `docs/` for details.
 
-### LLVM stdlib (real IR implementations, v0.4.2 → v0.6.9)
+### LLVM stdlib (real IR implementations, v0.4.2 → v0.9.0)
 
 The LLVM backend compiles stdlib-heavy programs **without Go**. Modules with real IR implementations:
 
@@ -1235,6 +1265,8 @@ Recent releases (see [CHANGELOG.md](CHANGELOG.md) for the full history):
 
 | Version | Highlights |
 |---------|------------|
+| v0.18.0 | Standalone mobile libraries, contextual completion, source breakpoints and emulator tests |
+| v0.17.0 | Compiler diagnostics, standard library lookup, bootstrap exit codes and LLVM linking |
 | v0.16.0 | `kylix mobile` doctor/check/serve/build for `apps/vocab`; a wrong `ANDROID_NDK_HOME` does not fall through to `ANDROID_NDK_ROOT`; iOS targets on a non-macOS host fail before writing a `.a`; CI covers vocab doctor/check, both Android ABIs, and a vocab simulator `.a`; beginner tutorial rewritten around the commands |
 | v0.15.0 | Sample Android/iOS shells (shared `mobilecore.klx`, multi-device JWT refresh, EncryptedSharedPreferences/Keychain), CI gates for Android `.so` and iOS `.a`, LLVM `wasm32-unknown-wasi` (`--target wasi/wasm32`), android/ios stdlib branches (portable SHA-256/MD5, per-target sqlite; no libcurl/OpenSSL/libpq) |
 | v0.14.0 | Compiler multi-platform: `[Export]` / `[Export('c_symbol')]` C ABI on both backends, `kylix_free`, `--shared` (`.so`/`.dylib`/`.dll` and `.o`/`.a`) on the LLVM backend, Android/iOS triples (`android/arm64`, `android/amd64`, `ios/arm64`, `ios/simulator-arm64`) |

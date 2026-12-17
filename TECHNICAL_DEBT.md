@@ -1,8 +1,14 @@
 # Kylix 技术债务与后续开发清单
 
-> 最后更新: 2026-12-16
-> 当前版本: v0.17.0 编译器稳定性更新
+> 最后更新: 2026-12-17
+> 当前版本: [v0.18.0](docs/v0.18.0.md) 正式版
 > 关联文档: [ROADMAP.md](ROADMAP.md), [CHANGELOG.md](CHANGELOG.md), [docs/MOBILE_APPS.md](docs/MOBILE_APPS.md), [docs/MOBILE_COMMANDS.md](docs/MOBILE_COMMANDS.md), [docs/WASI.md](docs/WASI.md)
+
+## v0.18.0 待验证和扩展
+
+- [ ] 补全需要进一步处理局部同名变量遮蔽、跨文件成员与链式表达式。
+- [ ] VS Code 扩展宿主已验证命令参数传递，仍需在编辑器内完成交互调试。当前使用 Delve 终端，未实现独立图形调试适配器。
+- [ ] Android NDK 双架构构建和链接、iOS SDK 链接、两端 ARM64 模拟器界面测试已通过。还需验证两端真机。头文件仍由开发者与导出签名同步维护。
 
 ## v0.17.0 前端稳定性
 

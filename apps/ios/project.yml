@@ -23,8 +23,20 @@ targets:
         TARGETED_DEVICE_FAMILY: "1,2"
         IPHONEOS_DEPLOYMENT_TARGET: "16.0"
         CODE_SIGN_STYLE: Automatic
+        "EXCLUDED_ARCHS[sdk=iphonesimulator*]": x86_64
         LIBRARY_SEARCH_PATHS: $(SRCROOT)/Sources/CKylixCore/lib
         OTHER_LDFLAGS: ["-lkylixcore"]
+  KylixAdminUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    dependencies:
+      - target: KylixAdmin
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: dev.kylix.AdminUITests
+        TEST_TARGET_NAME: KylixAdmin
 schemes:
   KylixAdmin:
     build:
@@ -32,3 +44,6 @@ schemes:
         KylixAdmin: all
     run:
       config: Debug
+    test:
+      targets:
+        - KylixAdminUITests

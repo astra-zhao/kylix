@@ -3,7 +3,7 @@ name: Release
 on:
   push:
     # One-time release branch, created at the tested main SHA after CI.
-    branches: ['release/v0.17.0']
+    branches: ['release/v0.18.0']
     tags:
       - 'v*'
 
@@ -224,8 +224,7 @@ jobs:
     steps:
       # v0.7.1 P2: the --target windows/amd64 cross-link (llvm-mingw sysroot)
       # gets a release-gating smoke — hello.klx must cross-compile to a valid
-      # PE32+ console binary on a linux host. Independent of `release` (a red
-      # smoke doesn't block the release but is visible on the run page).
+      # PE32+ console binary on a linux host. The release waits for this check.
       - uses: actions/checkout@v4
 
       - uses: actions/setup-go@v5
@@ -328,7 +327,7 @@ jobs:
 
   release:
     name: Create GitHub Release
-    needs: [build, bootstrap, windows-toolchain, admin]
+    needs: [build, bootstrap, windows-toolchain, admin, cross-exe-smoke]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -342,23 +341,34 @@ jobs:
         run: |
           mkdir -p release
           find artifacts -type f -exec cp {} release/ \;
-          ls -la release/
+          cd release
+          files=(kylix-{linux,darwin}-{amd64,arm64} kylix-windows-amd64.exe
+                 kylix-bootstrap-{linux-amd64,macos-arm64}.tar.gz
+                 kylixadmin-{linux-amd64,darwin-arm64} llvm-mingw-ucrt-x86_64.zip)
+          for file in "${files[@]}"; do test -s "$file"; done
+          chmod +x kylix-linux-amd64
+          ref="${GITHUB_REF_NAME##*/}"
+          test "$(./kylix-linux-amd64 version)" = "Kylix ${ref#v}"
+          sha256sum "${files[@]}" > SHA256SUMS
+          sha256sum -c SHA256SUMS
 
       - name: Extract release notes
         id: notes
         run: |
           tag="${GITHUB_REF#refs/tags/}"
-          if [ "$GITHUB_REF" = refs/heads/release/v0.17.0 ]; then
-            tag=v0.17.0
+          if [ "$GITHUB_REF" = refs/heads/release/v0.18.0 ]; then
+            tag=v0.18.0
             test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$GITHUB_SHA"
-            test -z "$(git ls-remote origin refs/tags/v0.17.0)"
-            grep -Fx 'const Version = "0.17.0"' cmd/kylix/main.go
+            test -z "$(git ls-remote origin refs/tags/v0.18.0)"
+            grep -Fx 'const Version = "0.18.0"' cmd/kylix/main.go
           fi
           # Take the section from CHANGELOG between this tag's heading and the next ##
           awk -v tag="$tag" '
-            /^## / { if (found) exit; if ($0 ~ tag) { found=1; next } }
+            /^## / { if (found) exit; if ($2 == tag) { found=1; next } }
             found { print }
           ' CHANGELOG.md > release_notes.md
+          test -s release_notes.md
+          sed -i "s|(docs/|(https://github.com/$GITHUB_REPOSITORY/blob/$tag/docs/|g" release_notes.md
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
 
       - name: Create Release

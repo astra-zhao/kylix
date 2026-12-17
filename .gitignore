@@ -24,6 +24,15 @@ test-*.go
 *.dll
 *.so
 *.dylib
+# Local Android build files
+.gradle/
+.cxx/
+/apps/android/local.properties
+/apps/vocab/android/local.properties
+
+# Generated from project.yml by XcodeGen
+/apps/ios/KylixAdmin.xcodeproj/
+/apps/vocab/ios/KylixVocab.xcodeproj/
 apps/ios/Sources/CKylixCore/lib/*.a
 apps/vocab/ios/Sources/CKylixVocab/lib/*.a
 /vocab_server

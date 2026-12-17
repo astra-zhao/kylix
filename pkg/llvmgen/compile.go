@@ -124,6 +124,8 @@ type CompileOpts struct {
 	// Shared (v0.14.0): when true, compile as a shared library (.so / .dylib / .dll).
 	// Emits -relocation-model=pic for llc and -shared / -dynamiclib for clang.
 	Shared bool
+	// DarwinInstallName overrides the temporary output path in a dylib.
+	DarwinInstallName string
 
 	// IntermediatesDir (v0.16.0): directory for the .ll / .o / .mem.ll files.
 	// Empty keeps the historical location (next to the source, or next to -o
@@ -627,8 +629,15 @@ func compileASTWithOpts(prog *ast.Program, srcFile, outBin string, llvmPaths *LL
 	if opts.Shared {
 		if targetOS == "darwin" || targetOS == "ios" {
 			clangArgs = append(clangArgs, "-dynamiclib")
+			if opts.DarwinInstallName != "" {
+				clangArgs = append(clangArgs, "-install_name", opts.DarwinInstallName)
+			}
 		} else {
 			clangArgs = append(clangArgs, "-shared")
+			if targetOS == "android" {
+				// Consumers linking by absolute path must not record a build directory.
+				clangArgs = append(clangArgs, "-Xlinker", "-soname", "-Xlinker", filepath.Base(outBin))
+			}
 		}
 	} else if targetOS == "linux" {
 		// Linux executable: link non-PIE to allow 32-bit absolute relocations. v0.6.2.

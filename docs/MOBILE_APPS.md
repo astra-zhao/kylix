@@ -103,7 +103,7 @@ KYLIX=/tmp/kylix_bin bash apps/admin/e2e.sh
 
 ## CI 产物门
 
-`.github/workflows/ci.yml` 有两个 job，只检查库的形态，不登录、不启动模拟器。
+`.github/workflows/ci.yml` 的两个移动端任务检查库产物，并配置了独立库的[模拟器运行测试](v0.18.0.md#simulator-tests)。以下应用界面测试需要本地测试服务，未纳入远端 CI。
 
 | Job | Runner | 做什么 |
 |---|---|---|
@@ -165,6 +165,42 @@ file /tmp/mobilecore_android.o
 4. access token 过期或被换成坏值时，壳会用 refresh token 换一对新的，列表仍在。登出、刷新失败，或 refresh token 过期，才会回到登录页。
 5. 杀掉进程再打开：应仍在登录后的列表（Keystore 可用时）。再开一台模拟器登录同一账号，两边的列表都在；其中一边刷新或登出，另一边仍能拉列表。Keystore 建主密钥失败时，会话只留在本进程内存里，冷启动要重新登录。
 
+<a id="android-ui-tests"></a>
+### Android 界面测试
+
+两个示例使用 JDK 17、Gradle 8.7、Android SDK Platform 34、Build Tools 34.0.0、CMake 3.22.1 和 NDK r26d（26.3.11579264）。可直接使用命令行。以下是本次 macOS Apple Silicon 环境的路径，已有其他安装路径时按实际情况调整。
+
+```bash
+export JAVA_HOME=$(/usr/libexec/java_home -v 17)
+export ANDROID_HOME="$HOME/Library/Android/sdk"
+export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/26.3.11579264"
+export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$ANDROID_HOME/cmdline-tools/16.0/bin:$HOME/.gradle/kylix/gradle-8.7/bin:$PATH"
+emulator -list-avds
+```
+
+使用专用空白模拟器，避免影响日常设备的登录状态或学习记录。若已启动，跳过启动命令。首次创建且 SDK 已安装 Android 14 ARM64 默认镜像时可用 `avdmanager create avd -n Kylix_API_34 -k "system-images;android-34;default;arm64-v8a" -d pixel_6`。
+
+```bash
+emulator -avd Kylix_API_34 -port 5584 -no-snapshot
+```
+
+1. 按 [KylixAdmin 开发指南](ADMIN_DEV_GUIDE_CN.md) 启动使用临时数据库和默认演示账号的本机服务（8090）。仓库根目录执行 `go build -o kylix ./cmd/kylix`，另开终端运行 `./kylix mobile serve`（8091）。模拟器使用 `10.0.2.2` 访问宿主机。
+2. 在已配置上述环境的终端执行下列命令。若端口不同，用 `adb devices` 显示的模拟器序列号替换示例值。
+
+```bash
+adb devices
+export ANDROID_SERIAL=emulator-5584
+KYLIX="$PWD/kylix" bash scripts/test_mobile_project.sh android-run
+bash scripts/test_android_apps.sh
+```
+
+第一项在模拟器中执行 C 调用方，预期输出 `core_add(20, 22) = 42`。第二项[重建、安装并测试两个应用](../scripts/test_android_apps.sh)，只接受模拟器序列号。每个应用都应输出 `OK (1 test)`。
+
+- KylixAdmin 使用演示账号登录，进入 Notes，再退出并检查密码框已清空。
+- 背单词从 `apple` 翻到 `book`，标记认识后检查剩余 5/6。切换到复习模式，同一位置应变为 `water`。测试要求初始无学习进度，并在结束时恢复初始标记。
+
+结束后可以停止两项本地服务。使用应用时需重新启动对应的服务。
+
 ## iOS（需要 macOS + Xcode）
 
 非 Darwin 上 `apps/ios/build_core.sh` 直接退出 1，并说明原因。链接必须在 Mac 上。
@@ -181,6 +217,30 @@ open KylixAdmin.xcodeproj
 静态库写到 `apps/ios/Sources/CKylixCore/lib/libkylixcore.a`（已 gitignore）。Swift Package 用 `-lkylixcore`。模拟器服务器默认 `http://127.0.0.1:8090`。`Info.plist` 打开了本地网络与任意加载，仅供这个示例。签名用本机 Apple ID。
 
 没有 Xcode 时，在 Mac 上也可以只出 `.o`：把上面的 android 命令里的 `--target` 换成 `ios/simulator-arm64` 或 `ios/arm64`，输出名用 `.o`。
+
+<a id="ios-ui-tests"></a>
+### iOS 界面测试
+
+使用 Apple Silicon、完整版 Xcode、iOS 16 或更新的模拟器和 XcodeGen。在仓库根目录执行，选择空白测试模拟器，避免使用保存过其他服务器地址、账号或学习进度的设备。
+
+1. 按 [KylixAdmin 开发指南](ADMIN_DEV_GUIDE_CN.md) 启动本地测试服务，端口为 8090，使用临时数据库与上面的演示账号。另开终端运行 `./kylix mobile serve`，背单词服务端口为 8091。
+2. 启动模拟器，执行 `xcrun simctl list devices booted` 查看 UDID。
+3. 替换下面的 UDID 并执行。生成工程会更新本地 Xcode 项目，工程配置以各自的 `project.yml` 为准。
+
+```bash
+export IOS_UDID="<UDID>"
+export KYLIX="$PWD/kylix"
+for name in Admin Vocab; do
+  dir=apps/ios
+  if [ "$name" = Vocab ]; then dir=apps/vocab/ios; fi
+  bash "$dir/build_core.sh" simulator || exit 1
+  (cd "$dir" && xcodegen generate &&
+    xcodebuild -project "Kylix$name.xcodeproj" -scheme "Kylix$name" \
+      -destination "platform=iOS Simulator,id=$IOS_UDID" -parallel-testing-enabled NO test) || exit 1
+done
+```
+
+KylixAdmin 测试先检查服务器为本机的 8090 端口，再用演示账号登录并退出。背单词测试检查第一张卡为 `apple`，点击“下一张”后显示 `book`。每个工程预期输出 `TEST SUCCEEDED`。测试结束后可停止两项服务。
 
 ### 真机验收（CI 不做）
 

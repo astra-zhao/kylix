@@ -2,13 +2,15 @@
 
 [![Official Site](https://img.shields.io/badge/official-kylix.top-4f6ef7.svg)](https://kylix.top)
 [![English](https://img.shields.io/badge/lang-English-blue.svg)](README.md)
-[![版本](https://img.shields.io/badge/version-0.17.0-blue.svg)](CHANGELOG.md)
-[![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+[![版本](https://img.shields.io/badge/version-0.18.0-blue.svg)](CHANGELOG.md)
+[![License](https://img.shields.io/badge/license-MIT-green.svg)](#许可证)
 [![自举](https://img.shields.io/badge/self--hosting-100%25-brightgreen.svg)](ROADMAP.md)
 
 Kylix 是 Pascal 语言的现代化重构,设计为编译到 Go,或经 LLVM 后端编译为原生二进制。它将 Pascal 的清晰简洁与现代语言特性结合,并提供完整的 IDE 工具链和编辑器集成。
 
 > 🌐 **官网**: [https://kylix.top](https://kylix.top) — 交互式文档、实时示例和完整功能展示。
+>
+> **[v0.18.0](docs/v0.18.0.md)** 新增独立移动端库、上下文补全和源码断点。[下载 v0.18.0](https://github.com/astra-zhao/kylix/releases/tag/v0.18.0)。
 >
 > **[v0.17.0](docs/v0.17.0.md)** 修复相邻注释、截断输入诊断、标准库符号解析、自举退出码和桌面 LLVM 链接依赖。
 
@@ -119,21 +121,23 @@ Kylix 是 Pascal 语言的现代化重构,设计为编译到 Go,或经 LLVM 后�
 
 ### 方式一：下载预编译二进制（GitHub Release）
 
-每个 Release 附带这些资产：
+v0.18.0 发布包包含以下文件。
 
 | 资产 | 内容 |
 |---|---|
 | `kylix-linux-amd64` / `kylix-linux-arm64` / `kylix-darwin-amd64` / `kylix-darwin-arm64` / `kylix-windows-amd64.exe` | `kylix` CLI（单个 Go 二进制——内置 Go 后端；LLVM 后端需本机工具链，见下） |
 | `kylix-bootstrap-linux-amd64.tar.gz` / `kylix-bootstrap-macos-arm64.tar.gz` | **自举编译器** `main_self`——Kylix 自己编译自己，纯原生二进制**运行时无 Go 依赖**，附 `USAGE.md`（[docs/BOOTSTRAP_USAGE.md](docs/BOOTSTRAP_USAGE.md)） |
+| `kylixadmin-linux-amd64` / `kylixadmin-darwin-arm64` | KylixAdmin 服务端程序 |
+| `SHA256SUMS` | 十个下载文件的 SHA-256 校验值 |
 | `llvm-mingw-ucrt-x86_64.zip` | Windows 原生 LLVM 工具链（llc/opt/clang + mingw-w64 sysroot），供 Windows 端 LLVM 后端使用 |
 
 **Linux / macOS**（选择对应平台资产）：
 
 ```bash
-gh release download v0.10.0 -p 'kylix-linux-amd64'    # 或到 Releases 页面下载
+gh release download v0.18.0 -R astra-zhao/kylix -p 'kylix-linux-amd64'    # 或到 Releases 页面下载
 mv kylix-linux-amd64 kylix && chmod +x kylix
 sudo mv kylix /usr/local/bin/    # 或任意 PATH 目录
-./kylix doctor                   # 诊断 go / llc / clang / opt / sqlite3 / curl / openssl
+kylix doctor                     # 诊断 go / llc / clang / opt / sqlite3 / curl / openssl
 ```
 
 macOS 注意：
@@ -169,14 +173,15 @@ tar xzf kylix-bootstrap-macos-arm64.tar.gz    # main_self + USAGE.md
 
 ```bash
 # 克隆仓库
+# 需要 Go 1.25 或更新版本
 git clone https://github.com/astra-zhao/kylix.git
 cd kylix
 
 # 编译编译器
-go build -o kylix cmd/kylix/main.go
+go build -o kylix ./cmd/kylix
 
 # 加入 PATH (可选)
-export PATH=$PATH:$(pwd)
+export PATH="$PWD:$PATH"
 ```
 
 **Go 后端**（默认）需要 Go 工具链。**LLVM 后端**（`--backend=llvm`）产出**无 Go 运行时依赖**的原生二进制,但需要 LLVM 工具链 —— 用 `kylix doctor` 检查：
@@ -194,19 +199,13 @@ sudo apt-get install llvm clang libsqlite3-dev libcurl4-openssl-dev libssl-dev
 
 ## 快速开始
 
+将 `kylix` 加入 PATH 后创建项目，进入项目目录运行。
+
 ```bash
-# 创建新项目
-./kylix new myapp
+kylix new myapp
 cd myapp
-
-# 编译并运行
-./kylix run
-
-# 检查语法
-./kylix check
-
-# 格式化代码
-./kylix fmt
+kylix check
+kylix run
 ```
 
 ## CLI 命令
@@ -221,16 +220,13 @@ kylix build --backend=llvm --llvm-opt=2  # 启用 LLVM 优化（-O2）
 kylix run              # 编译并运行
 kylix check            # 项目级类型检查 (跨文件)
 kylix fmt              # 格式化源文件
-kylix test             # 运行测试 (*_test.klx)
-kylix bench            # 运行基准测试 (*_bench.klx)
-kylix doc              # 从注释生成 Markdown 文档
-kylix debug            # 启动 Delve 调试器 (需安装 dlv)
 kylix repl             # 交互式 REPL
 kylix lsp              # 启动 LSP 服务 (供编辑器)
 kylix test             # 运行测试 (*_test.klx; --backend=llvm 无 Go 也可跑)
 kylix bench            # 运行基准测试 (*_bench.klx; 支持 --backend=llvm)
 kylix doc              # 从 // 注释生成 Markdown 文档
-kylix debug            # 启动 Delve 调试器 (需安装 dlv)
+kylix mobile help      # 独立移动端库和背单词示例
+kylix debug main.klx   # 启动 Delve 调试器 (需安装 dlv)
 kylix add <pkg>        # 添加依赖包
 kylix remove <pkg>     # 删除依赖包
 kylix publish          # 发布包到注册中心
@@ -238,6 +234,29 @@ kylix doctor           # 环境预检 (go / llc / clang / opt / 系统库)
 kylix version          # 显示版本
 kylix help             # 显示帮助
 ```
+
+### 独立移动端库
+
+在父目录执行下列命令。前三条创建项目、检查源码并构建带 C 头文件的本机库。Android 需要 NDK，iOS 需要 macOS 和 Xcode。
+
+Android CI 使用 NDK r26d（26.3.11579264）。运行 `kylix mobile doctor` 检查是否识别，详见 [NDK 安装步骤](docs/v0.18.0.md#ndk)。
+
+```bash
+kylix mobile new Calc
+kylix mobile check --project Calc
+kylix mobile build --project Calc host
+kylix mobile build --project Calc android arm64
+kylix mobile build --project Calc android amd64
+kylix mobile build --project Calc ios simulator
+```
+
+编辑 `Calc/mobile.json` 指定源码和必需的导出函数。产物写入 `Calc/build/`。进入 `Calc` 后可省略 `--project Calc`。模板生成供已有应用接入的库，不包含界面和签名配置。详见[移动命令指南](docs/MOBILE_COMMANDS.md)。
+
+在 Android 14 ARM64 模拟器上，KylixAdmin 登录和退出测试通过。背单词应用成功加载词卡、翻页、标记认识，并在复习时过滤已认识的词。详见 [Android 界面测试](docs/MOBILE_APPS.md#android-ui-tests)。
+
+在运行 iOS 27.3 的 iPhone 16 模拟器上，KylixAdmin 登录和退出测试均通过，背单词应用也成功加载首张词卡并翻页。详见 [iOS 界面测试](docs/MOBILE_APPS.md#ios-ui-tests)。
+
+[模拟器测试](docs/v0.18.0.md#simulator-tests)通过 C 程序调用生成的库，检查 `core_add(20, 22)` 是否返回 `42`。
 
 ## 示例
 
@@ -931,16 +950,16 @@ type
 
 注解在 AST 层解析（`ast.Attribute`），附加到 `ClassDecl`/`TypeDecl`/`FunctionDecl`/`VarDecl`，为 v3.2 的自动路由注册 + ORM 代码生成做准备。
 
-### 纯 Kylix stdlib (v2.1+)
+### 用 Kylix 编写的标准库单元
 
-四个模块完全用 Kylix 自身实现:
+这些单元位于 `stdlib/src`。编译时把依赖的单元文件放在程序文件前面。
 
-| 模块 | 函数数 | 内容 |
-|------|--------|------|
-| `strutil` | 8 | Reverse、StartsWith、EndsWith、Contains、PadLeft、PadRight... |
-| `mathutil` | 12 | Abs、Min、Max、Pow、Gcd、Lcm、Factorial、IsPrime... |
-| `arrayutil` | 8 | Sum、Product、MinValue、MaxValue、Contains、IndexOf、Reverse... |
-| `collections` | TIntList 类 | Count、Get、Add、Clear、IsEmpty、Sum |
+| 模块 | 示例 |
+|---|---|
+| `strutil` | Reverse、StartsWith、EndsWith、Contains、PadLeft、PadRight |
+| `mathutil` | Abs、Min、Max、Pow、Gcd、Lcm、Factorial、IsPrime |
+| `arrayutil` | Sum、Product、MinValue、MaxValue、Contains、IndexOf、Reverse |
+| `collections` | TIntList 的 Count、Get、Add、Clear、IsEmpty、Sum |
 
 ```pascal
 uses strutil, mathutil;
@@ -987,88 +1006,44 @@ WriteLn(PadLeft('42', 5, '0'));  // 00042
 
 ## 项目结构
 
-```
+主编译器位于 `cmd/kylix` 和 `pkg/compiler`，自举编译器位于 `src`。
+
+```text
 kylix/
-├── cmd/kylix/          # CLI 入口
-│   ├── main.go             # 命令分发
-│   ├── cmd_build.go        # build / WASM / WASI / LLVM
-│   ├── cmd_run.go          # run
-│   ├── cmd_other.go        # check / fmt / new
-│   ├── cmd_package.go      # add / install / remove / publish
-│   ├── cmd_testcmd.go      # test (Setup/Teardown/--filter)
-│   ├── cmd_bench.go        # bench
-│   ├── cmd_doc.go          # doc
-│   └── cmd_debug.go        # debug (Delve)
+├── cmd/kylix/
+├── token/  lexer/  ast/  parser/  generator/
 ├── pkg/
-│   ├── compiler/       # 编译 API + 增量缓存
-│   ├── project/        # 项目管理 (kylix.toml)
-│   ├── pkgmgr/         # 包管理器 (add/install/remove/publish)
-│   ├── llvmgen/        # LLVM 原生后端 (v0.3.0-alpha)
-│   │   ├── codegen.go      # 生成器核心、SSA、字符串常量池
-│   │   ├── expr.go         # 表达式 codegen
-│   │   ├── stmt.go         # 语句 codegen
-│   │   ├── class.go        # 类/vtable codegen
-│   │   └── compile.go      # 完整管道：AST → binary
-│   ├── wasi/           # WASI 系统调用层 (v0.3.0-alpha)
-│   │   ├── wasi.go         # 包文档
-│   │   ├── wasi_stub.go    # 非 WASI stub（本地测试）
-│   │   └── wasi_wasip1.go  # WASI 原生实现
-│   ├── formatter/      # 源代码格式化
-│   ├── lsp/            # Language Server Protocol (含增量同步)
-│   ├── repl/           # 交互式 REPL (Tab 补全)
-│   ├── testrunner/     # 测试与基准测试
-│   ├── docgen/         # 文档生成器
-│   └── i18n/           # 错误信息国际化 (中文/英文)
-├── registry/           # 包注册中心服务端 (v0.3.0-alpha)
-│   ├── internal/
-│   │   ├── api/        # REST API 处理器
-│   │   ├── auth/       # Bearer token 认证
-│   │   ├── db/         # SQLite/PostgreSQL 存储
-│   │   └── models/     # 数据模型
-│   └── web/templates/  # htmx + Tailwind CSS 前端
-├── stdlib/             # 标准库
-│   ├── web.go              # Web 框架
-│   ├── orm.go              # 数据库连接 + 事务
-│   ├── orm_query.go        # QueryBuilder 流式 API
-│   ├── orm_migrate.go      # ORM CRUD + 迁移
-│   ├── http_client.go      # HTTP 客户端 (v0.3.0-alpha)
-│   ├── klx/                # LSP 自动补全声明文件
-│   │   ├── sysutil.klx, datetime.klx, regex.klx
-│   │   ├── jsonutil.klx, httpclient.klx, wasi.klx
-│   └── src/                # 纯 Kylix stdlib 实现
-│       ├── strutil.klx, mathutil.klx, arrayutil.klx
-│       ├── collections.klx, stringbuilder.klx, resulttype.klx, iter.klx
-│       ├── jsonutil.klx, regex.klx, datetime.klx  # Phase 4 (v0.3.0-alpha)
-│       ├── httpclient.klx, wasi.klx               # Phase 5 (v0.3.0-alpha)
-├── token/              # token 定义
-├── lexer/              # 词法分析
-├── ast/                # AST 节点
-├── parser/             # Pratt parser (按职责拆分)
-│   ├── parser.go           # 核心
-│   ├── parser_decl.go      # 声明
-│   ├── parser_stmt.go      # 语句
-│   └── parser_expr.go      # 表达式
-├── generator/          # Go 代码生成器
-│   ├── generator.go        # 核心 + pre-scan
-│   ├── generator_types.go  # 类/接口/泛型
-│   ├── generator_stmt.go   # 语句
-│   └── generator_expr.go   # 表达式
-├── src/                # 自举编译器源码 (.klx)
-│   ├── ...                 # token/error/ast/lexer/parser/generator/llvmgen/main
-│   └── stdlib_ir.klx       # 烘焙 stdlib IR 数据 (v0.6.9, 自动生成勿手改)
-├── examples/           # 示例程序
-│   ├── complete-tutorial/  # 56 个渐进式教程示例
-│   ├── wasi-hello/         # WASI 示例 (Wasmtime/Node.js)
-│   └── cloudflare-worker/  # Cloudflare Workers 示例
-├── vscode-ext/         # VS Code 扩展
-├── jetbrains-plugin/   # JetBrains 插件 (TextMate + LSP4IJ, v0.6.7)
-├── scripts/            # 工具脚本 (test_bootstrap_all.sh, extract_stdlib_ir.py)
-└── docs/               # 文档
+│   ├── compiler/  llvmgen/  mobile/  wasi/
+│   ├── lsp/  formatter/  docgen/  i18n/
+│   ├── project/  pkgmgr/  repl/  testrunner/
+│   └── boot/  openapi/
+├── src/
+├── stdlib/
+├── apps/
+│   ├── admin/  shared/  android/  ios/
+│   └── vocab/
+├── vscode-ext/  jetbrains-plugin/
+├── registry/
+└── examples/  benchmarks/  scripts/  docs/
 ```
 
 ## 编辑器集成
 
+### 补全与调试
+
+输入 `uses cry` 可补全 `crypto`。声明 `uses sysutil;` 后，输入 `FileEx` 可补全 `FileExists`。输入当前文件中类实例的 `p.` 可查看成员。在仓库根目录用 Delve 设置第 5 行断点，或单独生成调试程序，后者不需要 Delve。
+
+```bash
+kylix debug --break 5 examples/hello.klx
+kylix debug --build-only ./hello-debug examples/hello.klx
+```
+
+输入 `continue` 运行到断点，用 `next` 单步执行。调试程序的输出路径必须尚不存在。需要 IDE 连接时，`kylix debug --headless main.klx` 监听 `127.0.0.1:2345`。
+
 ### VS Code
+
+使用本仓库的扩展，在可执行行选择 **Kylix: Debug at Cursor**，即可在终端启动 Delve。
+
 `vscode-ext/` 目录包含完整的 VS Code 扩展:
 - 语法高亮
 - 语言配置 (括号、注释、折叠)
@@ -1125,7 +1100,7 @@ Kylix LSP 支持任何带 LSP 客户端的编辑器:
 
 ## 路线图
 
-v0.17.0 编译器稳定性更新。`kylix mobile doctor / check / serve / build` 驱动背单词示例 `apps/vocab`；设了 `ANDROID_NDK_HOME` 就不会改用 `ANDROID_NDK_ROOT`。零基础步骤在 [MOBILE_TUTORIAL_CN.md](docs/MOBILE_TUTORIAL_CN.md)。Android / iOS 示例壳仍共用 `apps/shared/mobilecore.klx`，对接 KylixAdmin 的 JSON 路由（[多端指南](docs/MOBILE_APPS.md)）。CI 检查 Android `.so`、iOS `.a`、vocab 的 mobile 命令，以及 LLVM `wasm32-unknown-wasi`（`--target wasi/wasm32`，[WASI 指南](docs/WASI.md)）。AES/PBKDF2 与 httpclient 在 android/ios 上仍不可用。模拟器与真机点击仍是手工步骤。下一站：**1.0.0**。完整路线图见 [ROADMAP.md](ROADMAP.md)。
+当前源码版本为 `0.18.0`。`kylix mobile doctor / check / serve / build` 驱动背单词示例 `apps/vocab`；设了 `ANDROID_NDK_HOME` 就不会改用 `ANDROID_NDK_ROOT`。零基础步骤在 [MOBILE_TUTORIAL_CN.md](docs/MOBILE_TUTORIAL_CN.md)。Android / iOS 示例壳仍共用 `apps/shared/mobilecore.klx`，对接 KylixAdmin 的 JSON 路由（[多端指南](docs/MOBILE_APPS.md)）。CI 检查 Android `.so`、iOS `.a`、vocab 的 mobile 命令，以及 LLVM `wasm32-unknown-wasi`（`--target wasi/wasm32`，[WASI 指南](docs/WASI.md)）。AES/PBKDF2 与 httpclient 在 android/ios 上仍不可用。模拟器与真机点击仍是手工步骤。下一站：**1.0.0**。完整路线图见 [ROADMAP.md](ROADMAP.md)。
 
 ## 跨平台编译
 
@@ -1166,26 +1141,7 @@ kylix build --wasm --tinygo main.klx  # TinyGo (~30 KB)
 
 所有交叉编译都在本地完成 — 无需远程构建服务器。
 
-最终二进制无外部依赖,终端用户无需安装 Go 或 Kylix 即可运行。
-
-### 支持的目标
-
-| 系统 | 架构 | `--target` 值 |
-|----|-------------|-----------------|
-| Linux | x86-64 | `linux/amd64` |
-| Linux | ARM64 | `linux/arm64` |
-| Windows | x86-64 | `windows/amd64` |
-| macOS | x86-64 | `darwin/amd64` |
-| macOS | Apple Silicon | `darwin/arm64` |
-| WebAssembly | wasm | `--wasm` (含可选 `--tinygo`) |
-| WASI | wasip1/wasm | `--wasi` (含可选 `--tinygo`) |
-| WASI（LLVM） | wasm32 | `wasi/wasm32`（`--backend=llvm`；别名 `wasm`、`wasm32`、`wasi`） |
-| Android | ARM64（API 30） | `android/arm64` |
-| Android | x86-64 | `android/amd64`（别名 `android/x86_64`） |
-| iOS | ARM64（iOS 16） | `ios/arm64` |
-| iOS 模拟器 | ARM64 | `ios/simulator-arm64` |
-
-Android 与 iOS 四行是 LLVM triple（`--backend=llvm`，见 `pkg/llvmgen/compile.go` 的 `tripleFor`）：`aarch64-linux-android30`、`x86_64-linux-android30`、`arm64-apple-ios16.0.0`、`arm64-apple-ios16.0.0-simulator`。链接 Android 需要 NDK（`FindAndroidNdk`，`ANDROID_NDK_HOME` / `ANDROID_NDK_ROOT`）。链接 iOS 需要 macOS 主机上的 Xcode（`xcrun`）。Go 后端把 `--target os/arch` 传给 `GOOS`/`GOARCH`；`simulator-arm64` 不是 Go 的架构名。LLVM 的 WASI 行是 `wasm32-unknown-wasi`，不导入 DOM；`--wasm` 仍是 `GOOS=js`。详见 [docs/EXPORT_C_ABI.md](docs/EXPORT_C_ABI.md)、[docs/WASI.md](docs/WASI.md)。
+终端用户无需安装 Go 或 Kylix 即可运行原生程序。应用可能需要 OpenSSL 或 SQLite 等原生库。
 
 ### LLVM 原生后端 (v0.3.0-alpha → v0.9.0)
 
@@ -1249,12 +1205,59 @@ WsClose(ws);
 
 ---
 
+### WASI 目标 (v0.3.0-alpha)
+
+可将 Kylix 程序编译到支持 WASI 的 WebAssembly 运行环境。
+
+```bash
+# Go 的 WASI 目标 (GOOS=wasip1 GOARCH=wasm)
+kylix build --wasi main.klx
+
+# 使用 TinyGo 减小体积
+kylix build --wasi --tinygo main.klx
+
+# LLVM wasm32-unknown-wasi (无需 Go 运行时，不提供 DOM)
+kylix build --backend=llvm --target wasi/wasm32 main.klx
+```
+
+用 `wasi` 标准库模块处理跨平台输入输出。
+
+```pascal
+uses wasi;
+
+begin
+  WriteLn('Running in WASI!');
+  WriteLn('Args: ' + IntToStr(ArgCount()));
+end.
+```
+
+### 支持的目标
+
+| 系统 | 架构 | `--target` 值 |
+|----|-------------|-----------------|
+| Linux | x86-64 | `linux/amd64` |
+| Linux | ARM64 | `linux/arm64` |
+| Windows | x86-64 | `windows/amd64` |
+| macOS | x86-64 | `darwin/amd64` |
+| macOS | Apple Silicon | `darwin/arm64` |
+| WebAssembly | wasm | `--wasm` (含可选 `--tinygo`) |
+| WASI | wasip1/wasm | `--wasi` (含可选 `--tinygo`) |
+| WASI（LLVM） | wasm32 | `wasi/wasm32`（`--backend=llvm`；别名 `wasm`、`wasm32`、`wasi`） |
+| Android | ARM64（API 30） | `android/arm64` |
+| Android | x86-64 | `android/amd64`（别名 `android/x86_64`） |
+| iOS | ARM64（iOS 16） | `ios/arm64` |
+| iOS 模拟器 | ARM64 | `ios/simulator-arm64` |
+
+Android 与 iOS 四行是 LLVM triple（`--backend=llvm`，见 `pkg/llvmgen/compile.go` 的 `tripleFor`）：`aarch64-linux-android30`、`x86_64-linux-android30`、`arm64-apple-ios16.0.0`、`arm64-apple-ios16.0.0-simulator`。链接 Android 需要 NDK（`FindAndroidNdk`，`ANDROID_NDK_HOME` / `ANDROID_NDK_ROOT`）。链接 iOS 需要 macOS 主机上的 Xcode（`xcrun`）。Go 后端把 `--target os/arch` 传给 `GOOS`/`GOARCH`；`simulator-arm64` 不是 Go 的架构名。LLVM 的 WASI 行是 `wasm32-unknown-wasi`，不导入 DOM；`--wasm` 仍是 `GOOS=js`。详见 [docs/EXPORT_C_ABI.md](docs/EXPORT_C_ABI.md)、[docs/WASI.md](docs/WASI.md)。
+
 ## 更新日志
 
 最近版本（完整历史见 [CHANGELOG.md](CHANGELOG.md)）：
 
 | 版本 | 亮点 |
 |------|------|
+| v0.18.0 | 独立移动端库、上下文补全、源码断点及模拟器测试 |
+| v0.17.0 | 编译器诊断、标准库符号解析、自举退出码与 LLVM 链接 |
 | v0.16.0 | `kylix mobile` doctor/check/serve/build（`apps/vocab`）；指错的 `ANDROID_NDK_HOME` 不回落到 `ANDROID_NDK_ROOT`；非 macOS 的 iOS 目标在写出 `.a` 之前失败；CI 覆盖 vocab 的 doctor/check、两种 Android ABI，以及 vocab 模拟器 `.a`；零基础教程按这些命令重写 |
 | v0.15.0 | Android/iOS 示例壳（共用 `mobilecore.klx`、多设备 JWT refresh、EncryptedSharedPreferences/Keychain）、Android `.so` 与 iOS `.a` 的 CI 产物门、LLVM `wasm32-unknown-wasi`（`--target wasi/wasm32`）、stdlib android/ios 平台分支（可移植 SHA-256/MD5、分端 sqlite；不链 libcurl/OpenSSL/libpq） |
 | v0.14.0 | 编译器多端能力：`[Export]` / `[Export('c_symbol')]` 双端 C ABI、`kylix_free`、LLVM `--shared`（`.so`/`.dylib`/`.dll` 与 `.o`/`.a`）、Android/iOS triple（`android/arm64`、`android/amd64`、`ios/arm64`、`ios/simulator-arm64`） |

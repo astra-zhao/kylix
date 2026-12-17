@@ -27,8 +27,8 @@ struct VocabRoot: View {
     @State private var known = ""
     @State private var cards: [VocabCard] = []
     @State private var index = 0
-    @State private var left = 6
-    @State private var total = 6
+    @State private var left = 0
+    @State private var total = 0
     @State private var reviewing = false
     @State private var busy = false
     @State private var message = ""
@@ -43,7 +43,7 @@ struct VocabRoot: View {
                     .autocorrectionDisabled()
                 Text(progressText)
                     .font(.headline)
-                Text(current?.en ?? "全部掌握")
+                Text(current?.en ?? (total > 0 && left == 0 ? "全部掌握" : ""))
                     .font(.largeTitle)
                 Text(current?.zh ?? "")
                     .font(.title2)
@@ -87,6 +87,7 @@ struct VocabRoot: View {
     }
 
     private var progressText: String {
+        guard total > 0 else { return busy ? "加载中…" : "尚未加载" }
         let mode = reviewing ? "复习" : "全部"
         return "\(mode) · 还剩 \(left) / \(total)"
     }

@@ -1,4 +1,3 @@
-const { LanguageClient, Executable } = require('vscode-languageclient/node');
 const vscode = require('vscode');
 const path = require('path');
 
@@ -14,7 +13,7 @@ let statusBarItem;
  *  3. "kylix" (assumed on PATH)
  */
 function resolveCompilerPath(config) {
-    const fromConfig = config.get('compiler.path', 'kylix');
+    const fromConfig = config.get('compiler.path', '');
     if (fromConfig && fromConfig.trim() !== '') {
         return fromConfig.trim();
     }
@@ -42,11 +41,38 @@ function serverOptions(compilerPath) {
 function activate(context) {
     const config = vscode.workspace.getConfiguration('kylix');
 
+    // Keep terminal commands available when the language server is disabled.
+    for (const [command, label, action] of [
+        ['kylix.compile', 'Compile', 'build'],
+        ['kylix.run', 'Run', 'run'],
+        ['kylix.debugAtCursor', 'Debug', 'debug']
+    ]) {
+        context.subscriptions.push(vscode.commands.registerCommand(command, async () => {
+            const editor = vscode.window.activeTextEditor;
+            if (!editor || editor.document.languageId !== 'kylix' || editor.document.uri.scheme !== 'file') {
+                return vscode.window.showWarningMessage('Open a saved .klx file first.');
+            }
+            const doc = editor.document;
+            if (doc.isDirty && !(await doc.save())) return;
+            const args = [action];
+            if (action === 'debug') args.push('--break', String(editor.selection.active.line + 1));
+            args.push(doc.fileName);
+            const terminal = vscode.window.createTerminal({
+                name: 'Kylix ' + label,
+                cwd: vscode.workspace.getWorkspaceFolder(doc.uri)?.uri.fsPath || path.dirname(doc.fileName),
+                shellPath: resolveCompilerPath(vscode.workspace.getConfiguration('kylix', doc.uri)),
+                shellArgs: args
+            });
+            terminal.show(action !== 'debug');
+        }));
+    }
+
     if (!config.get('lsp.enabled', true)) {
         console.log('Kylix LSP is disabled');
         return;
     }
 
+    const { LanguageClient } = require('vscode-languageclient/node');
     const compilerPath = resolveCompilerPath(config);
 
     // Status bar indicator showing LSP connection state.
@@ -81,51 +107,7 @@ function activate(context) {
         );
     });
 
-    // Command: compile the active .klx file with the Kylix compiler.
-    const compileCmd = vscode.commands.registerCommand('kylix.compile', async () => {
-        const doc = vscode.window.activeTextEditor && vscode.window.activeTextEditor.document;
-        if (!doc || doc.languageId !== 'kylix') {
-            vscode.window.showWarningMessage('Open a .klx file to compile.');
-            return;
-        }
-        await doc.save();
-        const terminal = vscode.window.createTerminal('Kylix Compile');
-        terminal.show(true);
-        terminal.sendText(`${compilerPath} build ${shellQuote(doc.fileName)}`);
-    });
-    context.subscriptions.push(compileCmd);
-
-    // Command: run the active .klx file.
-    const runCmd = vscode.commands.registerCommand('kylix.run', async () => {
-        const doc = vscode.window.activeTextEditor && vscode.window.activeTextEditor.document;
-        if (!doc || doc.languageId !== 'kylix') {
-            vscode.window.showWarningMessage('Open a .klx file to run.');
-            return;
-        }
-        await doc.save();
-        const terminal = vscode.window.createTerminal('Kylix Run');
-        terminal.show(true);
-        terminal.sendText(`${compilerPath} run ${shellQuote(doc.fileName)}`);
-    });
-    context.subscriptions.push(runCmd);
-
-    context.subscriptions.push({
-        dispose: () => {
-            if (client) {
-                client.stop();
-            }
-        }
-    });
-
     console.log('Kylix extension activated');
-}
-
-/**
- * shellQuote wraps a path in double quotes for the integrated terminal,
- * escaping any embedded quotes. Safe for paths with spaces.
- */
-function shellQuote(p) {
-    return '"' + String(p).replace(/"/g, '\\"') + '"';
 }
 
 function deactivate() {

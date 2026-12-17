@@ -1,11 +1,11 @@
 # Kylix Development Roadmap
 
-> 最后更新: 2026-12-16<br>
-> 当前版本: v0.17.0 编译器稳定性更新<br>
+> 最后更新: 2026-12-17<br>
+> 当前版本: [v0.18.0](docs/v0.18.0.md) 正式版<br>
 > 官网: [kylix.top](https://kylix.top)  
 > 目标: Kylix 成为生产级、多后端、全栈 Pascal 语言
 
-**✅ v0.16.0 已发布（2026-10-11）！** 移动端开发体验：`kylix mobile doctor / check / serve / build android amd64|arm64 / build ios simulator|device`。`apps/vocab` 的脚本改调这些子命令。指错的 `ANDROID_NDK_HOME` 不再落到有效的 `ANDROID_NDK_ROOT`。非 macOS 的 iOS 目标在写出 `.a` 之前失败，并写明需要 macOS、完整 Xcode、`xcodegen`。CI 的 `mobile-android` 跑 doctor、check、两种 ABI 和 iOS 拒绝；`mobile-ios` 多编一份 vocab 模拟器 `.a`；`llvm-windows` 检查 WSL 提示。零基础教程 [docs/MOBILE_TUTORIAL_CN.md](docs/MOBILE_TUTORIAL_CN.md)，命令说明 [docs/MOBILE_COMMANDS.md](docs/MOBILE_COMMANDS.md)，验收记录 [docs/MOBILE_DX.md](docs/MOBILE_DX.md)。AES/PBKDF2、httpclient、libpq 在移动端仍拒绝。模拟器点击仍是手工步骤。**当前工作** [v0.17.0 编译器稳定性](docs/v0.17.0.md)。
+**✅ v0.16.0 已发布（2026-10-11）！** 移动端开发体验：`kylix mobile doctor / check / serve / build android amd64|arm64 / build ios simulator|device`。`apps/vocab` 的脚本改调这些子命令。指错的 `ANDROID_NDK_HOME` 不再落到有效的 `ANDROID_NDK_ROOT`。非 macOS 的 iOS 目标在写出 `.a` 之前失败，并写明需要 macOS、完整 Xcode、`xcodegen`。CI 的 `mobile-android` 跑 doctor、check、两种 ABI 和 iOS 拒绝；`mobile-ios` 多编一份 vocab 模拟器 `.a`；`llvm-windows` 检查 WSL 提示。零基础教程 [docs/MOBILE_TUTORIAL_CN.md](docs/MOBILE_TUTORIAL_CN.md)，命令说明 [docs/MOBILE_COMMANDS.md](docs/MOBILE_COMMANDS.md)，验收记录 [docs/MOBILE_DX.md](docs/MOBILE_DX.md)。AES/PBKDF2、httpclient、libpq 在移动端仍拒绝。模拟器点击仍是手工步骤。
 
 **✅ v0.15.0 已发布（2026-10-09）！** 多端示例应用：`apps/shared/mobilecore.klx`（校验 + JSON 协议，无 HTTP）编进 KylixAdmin，并由 `[Export]` 供 `apps/android/`（Kotlin + JNI + OkHttp）与 `apps/ios/`（SwiftUI + Swift Package + URLSession）调用。`POST /api/login` 发 24 小时 access token 和 30 天 refresh token；`api_refresh` 每个 `jti` 一行（每用户最多 8），`POST /api/refresh` 与 `POST /api/logout` 只撤销提交的那一张。壳把会话放进 EncryptedSharedPreferences / Keychain。CI 在 Linux 上检查 Android ELF `.so`，在 macOS 上检查 iOS `.a` 符号并做 SDK 链接冒烟，并链 `examples/mobile-stdlib` 的可移植 stdlib 探针。LLVM `wasm32-unknown-wasi`（`--target wasi/wasm32`）与 stdlib 的 android/ios 平台分支一并落地。指南 [docs/MOBILE_APPS.md](docs/MOBILE_APPS.md)、[docs/WASI.md](docs/WASI.md)、[docs/MULTIPLATFORM.md](docs/MULTIPLATFORM.md)。AES/PBKDF2、httpclient、libpq 在移动端仍拒绝。真机登录步骤在指南里，CI 不装机、不启动模拟器。
 
@@ -312,7 +312,18 @@ v0.15.0 已经能编出 Android `.so` 和（在 Mac 上）iOS `.a`。本版把�
 - [x] 自举错误退出码和桌面 LLVM 链接依赖修复，验证 `Halt(7)` 在三个后端均返回 7。
 - [x] [跨平台 CI](https://github.com/astra-zhao/kylix/actions/runs/49788552028) 15 项通过。Go、LLVM 教程和自举对照结果见[验证记录](docs/v0.17.0.md)。
 
-后续计划为 v0.18.0 开发工具和移动端通用化、v0.19.0 性能与标准库、v1.0.0-rc 兼容性验收。范围与日期待定。
+### v0.18.0 — 开发工具和独立移动端库（2026-12-17）
+
+- [x] LSP 根据前缀、标准库导入和当前文件类成员提供补全。
+- [x] CLI 源码断点、调试构建和 VS Code 光标调试命令。
+- [x] 独立项目创建、源码检查、本机库调用、iOS 两种目标的静态归档。
+- [x] Android x86_64 与 arm64-v8a 的 NDK 构建、C 调用方和背单词 JNI 链接。
+- [x] VS Code 扩展宿主验证三条终端命令，覆盖开关 LSP 和含空格路径。
+- [x] iOS 双目标 SDK 链接，iPhone 16 模拟器原生库执行、KylixAdmin 登录退出和词卡翻页。
+- [x] Android 14 ARM64 模拟器执行原生库，验证登录退出、词卡翻页、标记和复习。
+- 发布前跨平台回归记录见 [GitHub Actions](https://github.com/astra-zhao/kylix/actions/workflows/ci.yml)。
+
+后续计划为 v0.19.0 性能与标准库、v1.0.0-rc 兼容性验收。范围与日期待定。
 
 ### 1.0.0 — 正式版（gate）
 - [ ] v0.7.1–v0.16.0 全部完成（含 KylixAdmin 旗舰 showcase + H5/Android/iOS 多端能力；v0.16.0 是移动端「少步骤、报错可读」）

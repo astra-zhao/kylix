@@ -152,11 +152,23 @@ func (c *symbolCollector) addSymbol(sym *Symbol) {
 func (c *symbolCollector) collectDeclaration(node ast.Node) {
 	switch d := node.(type) {
 	case *ast.VarDecl:
+		typ := c.formatType(d.Type)
+		if typ == "" {
+			value := d.Value
+			if call, ok := value.(*ast.CallExpression); ok {
+				value = call.Function
+			}
+			if member, ok := value.(*ast.MemberExpression); ok && member.Member == "Create" {
+				if class, ok := member.Object.(*ast.Identifier); ok {
+					typ = class.Value
+				}
+			}
+		}
 		for _, name := range d.Names {
 			sym := &Symbol{
 				Name:     name,
 				Kind:     SymbolVariable,
-				Type:     c.formatType(d.Type),
+				Type:     typ,
 				Location: d.Token,
 			}
 			c.addSymbol(sym)
