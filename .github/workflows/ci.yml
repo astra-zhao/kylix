@@ -615,7 +615,17 @@ jobs:
           sudo setfacl -m "u:$USER:rw" /dev/kvm
           image='system-images;android-34;google_apis;x86_64'
           sdkmanager "platform-tools" "emulator" "$image"
-          echo no | avdmanager create avd -n kylix-ci -k "$image"
+          export ANDROID_USER_HOME="$RUNNER_TEMP/kylix-android"
+          export ANDROID_EMULATOR_HOME="$ANDROID_USER_HOME"
+          export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | avdmanager create avd -n kylix-ci -k "$image" -p "$ANDROID_AVD_HOME/kylix-ci.avd"
+          test -s "$ANDROID_AVD_HOME/kylix-ci.avd/config.ini"
+          # Some SDK versions register the AVD outside the emulator's search path.
+          if [ ! -s "$ANDROID_AVD_HOME/kylix-ci.ini" ]; then
+            printf 'avd.ini.encoding=UTF-8\npath=%s\ntarget=android-34\n' "$ANDROID_AVD_HOME/kylix-ci.avd" > "$ANDROID_AVD_HOME/kylix-ci.ini"
+          fi
+          emulator -list-avds | grep -Fx kylix-ci
           emulator -avd kylix-ci -port 5554 -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect > "$RUNNER_TEMP/emulator.log" 2>&1 &
           pid=$!
           trap 'kill "$pid" 2>/dev/null || true' EXIT
