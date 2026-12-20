@@ -3,6 +3,7 @@ package stdlib
 import (
 	"encoding/json"
 	"fmt"
+	"strconv"
 )
 
 // JSON utilities for Kylix
@@ -27,8 +28,12 @@ func JsonEncodePretty(value interface{}) (string, error) {
 
 // JsonDecode parses a JSON string into a generic value
 func JsonDecode(jsonStr string) (interface{}, error) {
+	return decodeJSON([]byte(jsonStr))
+}
+
+func decodeJSON(data []byte) (interface{}, error) {
 	var result interface{}
-	err := json.Unmarshal([]byte(jsonStr), &result)
+	err := json.Unmarshal(data, &result)
 	if err != nil {
 		return nil, fmt.Errorf("JsonDecode: %w", err)
 	}
@@ -37,8 +42,12 @@ func JsonDecode(jsonStr string) (interface{}, error) {
 
 // JsonDecodeMap parses a JSON string into a map
 func JsonDecodeMap(jsonStr string) (map[string]interface{}, error) {
+	return decodeJSONMap([]byte(jsonStr))
+}
+
+func decodeJSONMap(data []byte) (map[string]interface{}, error) {
 	var result map[string]interface{}
-	err := json.Unmarshal([]byte(jsonStr), &result)
+	err := json.Unmarshal(data, &result)
 	if err != nil {
 		return nil, fmt.Errorf("JsonDecodeMap: %w", err)
 	}
@@ -120,6 +129,33 @@ func JsonGetArray(m map[string]interface{}, key string) []interface{} {
 	return nil
 }
 
+// JsonArrayLen returns the element count, including null entries.
+func JsonArrayLen(arr []interface{}) int64 { return int64(len(arr)) }
+
+// JsonArrayGetString formats scalar JSON values like the LLVM Variant runtime.
+// Negative or past-end indices, null and containers yield an empty string.
+func JsonArrayGetString(arr []interface{}, index int64) string {
+	if index < 0 || index >= int64(len(arr)) {
+		return ""
+	}
+	switch v := arr[index].(type) {
+	case string:
+		return v
+	case bool:
+		return strconv.FormatBool(v)
+	case float64:
+		if v == float64(int64(v)) {
+			return strconv.FormatInt(int64(v), 10)
+		}
+		return strconv.FormatFloat(v, 'g', 15, 64)
+	case int64:
+		return strconv.FormatInt(v, 10)
+	case int:
+		return strconv.Itoa(v)
+	}
+	return ""
+}
+
 // JsonHasKey checks if a JSON map contains a key
 func JsonHasKey(m map[string]interface{}, key string) bool {
 	_, ok := m[key]
@@ -133,11 +169,14 @@ func JsonIsValid(jsonStr string) bool {
 
 // JsonReadFile reads and parses a JSON file
 func JsonReadFile(path string) (interface{}, error) {
-	content, err := ReadFile(path)
+	if c, ok := EmbeddedFile(path); ok {
+		return JsonDecode(c)
+	}
+	content, err := readDiskBytes(path)
 	if err != nil {
 		return nil, fmt.Errorf("JsonReadFile: %w", err)
 	}
-	return JsonDecode(content)
+	return decodeJSON(content)
 }
 
 // JsonWriteFile writes a value as JSON to a file

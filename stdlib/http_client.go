@@ -143,16 +143,21 @@ func (c *THttpClient) StatusCode(path string) (int, error) {
 
 // HttpGet fetches a URL and returns the body.
 func HttpGet(url string) (string, error) {
+	body, err := httpGetBytes(url)
+	return string(body), err
+}
+
+func httpGetBytes(url string) ([]byte, error) {
 	resp, err := http.Get(url)
 	if err != nil {
-		return "", fmt.Errorf("HttpGet: %w", err)
+		return nil, fmt.Errorf("HttpGet: %w", err)
 	}
 	defer resp.Body.Close()
 	body, err := io.ReadAll(resp.Body)
 	if err != nil {
-		return "", fmt.Errorf("HttpGet (read): %w", err)
+		return nil, fmt.Errorf("HttpGet (read): %w", err)
 	}
-	return string(body), nil
+	return body, nil
 }
 
 // HttpPost sends a POST request with body and returns the response.
@@ -171,11 +176,11 @@ func HttpPost(url, contentType, body string) (string, error) {
 
 // HttpGetJSON fetches a URL, expecting JSON, and decodes it.
 func HttpGetJSON(url string) (map[string]interface{}, error) {
-	body, err := HttpGet(url)
+	body, err := httpGetBytes(url)
 	if err != nil {
 		return nil, err
 	}
-	return JsonDecodeMap(body)
+	return decodeJSONMap(body)
 }
 
 // HttpPostJSON sends a POST request with a JSON body and decodes the JSON
@@ -190,7 +195,7 @@ func HttpPostJSON(url, body string) (map[string]interface{}, error) {
 	if err != nil {
 		return nil, fmt.Errorf("HttpPostJSON (read): %w", err)
 	}
-	return JsonDecodeMap(string(respBody))
+	return decodeJSONMap(respBody)
 }
 
 // HttpPut sends a PUT request with a body and returns the response body.

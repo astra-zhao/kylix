@@ -1,8 +1,12 @@
 # Kylix 技术债务与后续开发清单
 
-> 最后更新: 2026-12-17
-> 当前版本: [v0.18.0](docs/v0.18.0.md) 正式版
+> 最后更新: 2026-12-20
+> 当前版本: [v0.19.0](docs/v0.19.0.md) 正式版
 > 关联文档: [ROADMAP.md](ROADMAP.md), [CHANGELOG.md](CHANGELOG.md), [docs/MOBILE_APPS.md](docs/MOBILE_APPS.md), [docs/MOBILE_COMMANDS.md](docs/MOBILE_COMMANDS.md), [docs/WASI.md](docs/WASI.md)
+
+## v0.19.0 后续验证
+
+- [ ] LLVM 的 JsonIsValid 仅检查首尾字符，继续补齐语法验证以及大整数和嵌套对象的跨后端测试。
 
 ## v0.18.0 待验证和扩展
 

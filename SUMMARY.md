@@ -2,7 +2,7 @@
 
 [![English](https://img.shields.io/badge/lang-English-blue.svg)](README.md)
 [![Official Site](https://img.shields.io/badge/official-kylix.top-4f6ef7.svg)](https://kylix.top)
-[![版本](https://img.shields.io/badge/version-0.18.0-blue.svg)](CHANGELOG.md)
+[![版本](https://img.shields.io/badge/version-0.19.0-blue.svg)](CHANGELOG.md)
 [![许可证](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![自举](https://img.shields.io/badge/self--hosting-IR%20%E4%B8%8D%E5%8A%A8%E7%82%B9-brightgreen.svg)](docs/SELFHOSTING_DEV_GUIDE.md)
 
@@ -10,7 +10,7 @@
 
 Kylix 是一个现代化的 Pascal 编译器：默认把 Kylix 源码转译为可读的 Go 代码（`go build` 编译运行）；也可以通过 **LLVM 原生后端**（`--backend=llvm`）直接产出 LLVM IR 并链接为原生二进制——**运行时完全不依赖 Go 工具链**。它结合了 Pascal 的清晰性和简洁性，同时添加了现代语言特性，并配备完整的 IDE 工具链、编辑器集成与无 Go 自举闭环。
 
-**当前版本**：[v0.18.0](docs/v0.18.0.md) 正式版。见[开发验证记录](docs/v0.18.0.md)。
+**当前版本**：[v0.19.0](docs/v0.19.0.md) 正式版。见[开发验证记录](docs/v0.19.0.md)。
 
 **项目地址**：https://github.com/astra-zhao/kylix
 
@@ -38,7 +38,7 @@ Kylix 是一个现代化的 Pascal 编译器：默认把 Kylix 源码转译为�
 
 ```bash
 # 方式一：下载预编译二进制（GitHub Release，5 平台 + bootstrap tarball）
-gh release download v0.18.0 -R astra-zhao/kylix
+gh release download v0.19.0 -R astra-zhao/kylix
 
 # 方式二：源码构建
 git clone https://github.com/astra-zhao/kylix.git

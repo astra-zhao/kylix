@@ -32,7 +32,7 @@ var stdlibModuleFuncs = map[string]map[string]bool{
 		"JsonEncode", "JsonEncodePretty",
 		"JsonDecode", "JsonDecodeMap", "JsonDecodeArray",
 		"JsonGetString", "JsonGetInt", "JsonGetFloat", "JsonGetBool",
-		"JsonGetMap", "JsonGetArray", "JsonHasKey", "JsonIsValid",
+		"JsonGetMap", "JsonGetArray", "JsonArrayLen", "JsonArrayGetString", "JsonHasKey", "JsonIsValid",
 		"JsonReadFile", "JsonWriteFile",
 	),
 	"datetime": strToSet(

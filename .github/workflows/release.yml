@@ -3,7 +3,7 @@ name: Release
 on:
   push:
     # One-time release branch, created at the tested main SHA after CI.
-    branches: ['release/v0.18.0']
+    branches: ['release/v0.19.0']
     tags:
       - 'v*'
 
@@ -356,11 +356,11 @@ jobs:
         id: notes
         run: |
           tag="${GITHUB_REF#refs/tags/}"
-          if [ "$GITHUB_REF" = refs/heads/release/v0.18.0 ]; then
-            tag=v0.18.0
+          if [ "$GITHUB_REF" = refs/heads/release/v0.19.0 ]; then
+            tag=v0.19.0
             test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$GITHUB_SHA"
-            test -z "$(git ls-remote origin refs/tags/v0.18.0)"
-            grep -Fx 'const Version = "0.18.0"' cmd/kylix/main.go
+            test -z "$(git ls-remote origin refs/tags/v0.19.0)"
+            grep -Fx 'const Version = "0.19.0"' cmd/kylix/main.go
           fi
           # Take the section from CHANGELOG between this tag's heading and the next ##
           awk -v tag="$tag" '

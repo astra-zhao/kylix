@@ -3,6 +3,7 @@ package stdlib
 import (
 	"fmt"
 	"regexp"
+	"sync"
 )
 
 // Regular expression utilities for Kylix
@@ -125,41 +126,55 @@ func RegexSplit(pattern, s string) []string {
 	return re.Split(s, -1)
 }
 
-// Common pattern helpers
+// Compile only the built-in patterns that a program uses. Dynamic patterns
+// stay caller-owned so user input cannot grow a process-wide cache.
+func fixedPattern(pattern string) func() *regexp.Regexp {
+	return sync.OnceValue(func() *regexp.Regexp { return regexp.MustCompile(pattern) })
+}
+
+var (
+	emailPattern        = fixedPattern(`^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$`)
+	urlPattern          = fixedPattern(`^https?://[^\s/$.?#].[^\s]*$`)
+	numericPattern      = fixedPattern(`^\d+$`)
+	alphaPattern        = fixedPattern(`^[a-zA-Z]+$`)
+	alphaNumericPattern = fixedPattern(`^[a-zA-Z0-9]+$`)
+	ipPattern           = fixedPattern(`^(\d{1,3}\.){3}\d{1,3}$`)
+	numbersPattern      = fixedPattern(`\d+`)
+)
 
 // IsEmail checks if a string looks like an email address
 func IsEmail(s string) bool {
-	return RegexMatch(`^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$`, s)
+	return emailPattern().MatchString(s)
 }
 
 // IsURL checks if a string looks like a URL
 func IsURL(s string) bool {
-	return RegexMatch(`^https?://[^\s/$.?#].[^\s]*$`, s)
+	return urlPattern().MatchString(s)
 }
 
 // IsNumeric checks if a string contains only digits
 func IsNumeric(s string) bool {
-	return RegexMatch(`^\d+$`, s)
+	return numericPattern().MatchString(s)
 }
 
 // IsAlpha checks if a string contains only letters
 func IsAlpha(s string) bool {
-	return RegexMatch(`^[a-zA-Z]+$`, s)
+	return alphaPattern().MatchString(s)
 }
 
 // IsAlphaNumeric checks if a string contains only letters and digits
 func IsAlphaNumeric(s string) bool {
-	return RegexMatch(`^[a-zA-Z0-9]+$`, s)
+	return alphaNumericPattern().MatchString(s)
 }
 
 // IsIP checks if a string looks like an IPv4 address
 func IsIP(s string) bool {
-	return RegexMatch(`^(\d{1,3}\.){3}\d{1,3}$`, s)
+	return ipPattern().MatchString(s)
 }
 
 // ExtractNumbers extracts all numbers from a string
 func ExtractNumbers(s string) []string {
-	return RegexFind2(`\d+`, s)
+	return numbersPattern().FindAllString(s, -1)
 }
 
 // RegexFind2 is a helper that finds all matches

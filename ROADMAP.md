@@ -1,7 +1,7 @@
 # Kylix Development Roadmap
 
-> 最后更新: 2026-12-17<br>
-> 当前版本: [v0.18.0](docs/v0.18.0.md) 正式版<br>
+> 最后更新: 2026-12-20<br>
+> 当前版本: [v0.19.0](docs/v0.19.0.md) 正式版<br>
 > 官网: [kylix.top](https://kylix.top)  
 > 目标: Kylix 成为生产级、多后端、全栈 Pascal 语言
 
@@ -323,7 +323,13 @@ v0.15.0 已经能编出 Android `.so` 和（在 Mac 上）iOS `.a`。本版把�
 - [x] Android 14 ARM64 模拟器执行原生库，验证登录退出、词卡翻页、标记和复习。
 - 发布前跨平台回归记录见 [GitHub Actions](https://github.com/astra-zhao/kylix/actions/workflows/ci.yml)。
 
-后续计划为 v0.19.0 性能与标准库、v1.0.0-rc 兼容性验收。范围与日期待定。
+### v0.19.0 — 性能与标准库（2026-12-20）
+
+- [x] Go 标准库固定正则按需编译与复用，补充并发回归测试和[性能对照](docs/v0.19.0.md)。
+- [x] JSON 文件与 HTTP 响应按字节解码，Go 与 LLVM 数组访问对照，修复负索引。
+- [x] 复用词法分析单字符字面量，增加内存分配和双后端执行检查。
+
+后续计划为 v1.0.0-rc 兼容性验收。范围与日期待定。
 
 ### 1.0.0 — 正式版（gate）
 - [ ] v0.7.1–v0.16.0 全部完成（含 KylixAdmin 旗舰 showcase + H5/Android/iOS 多端能力；v0.16.0 是移动端「少步骤、报错可读」）

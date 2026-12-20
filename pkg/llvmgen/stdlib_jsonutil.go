@@ -590,7 +590,10 @@ func (g *Generator) emitJsonArrayLenCall(args []ast.Expression) (string, string,
 	if len(args) != 1 {
 		return "", "", fmt.Errorf("jsonutil.JsonArrayLen expects 1 argument, got %d", len(args))
 	}
-	arrReg := g.sliceArgPtr(args[0])
+	arrReg, err := g.sliceArgPtr(args[0])
+	if err != nil {
+		return "", "", err
+	}
 	g.enqueueStdlib("jsonutil", "JsonArrayLen", "JsonArrayLen", 0)
 	r := g.tmp()
 	g.line(fmt.Sprintf("  %s = call i64 @__kylix_json_JsonArrayLen(ptr %s)", r, arrReg))
@@ -616,7 +619,10 @@ func (g *Generator) emitJsonArrayGetStringCall(args []ast.Expression) (string, s
 	if len(args) != 2 {
 		return "", "", fmt.Errorf("jsonutil.JsonArrayGetString expects 2 arguments, got %d", len(args))
 	}
-	arrReg := g.sliceArgPtr(args[0])
+	arrReg, err := g.sliceArgPtr(args[0])
+	if err != nil {
+		return "", "", err
+	}
 	iReg, _, err := g.emitExpr(args[1])
 	if err != nil {
 		return "", "", err
@@ -627,23 +633,24 @@ func (g *Generator) emitJsonArrayGetStringCall(args []ast.Expression) (string, s
 	return r, "ptr", nil
 }
 
-// sliceArgPtr resolves a JsonArrayLen/JsonArrayGetString argument to the ptr of
-// the slice struct. If the arg is an Identifier bound to a local, return its
-// alloca register directly (the runtime reads len/items via GEP, so it needs
-// the struct address, not a loaded value). Otherwise fall back to emitExpr —
-// which covers the case where the array is itself returned by a call.
-func (g *Generator) sliceArgPtr(arg ast.Expression) string {
+// The runtime expects an address even when JsonGetArray returns a slice value.
+func (g *Generator) sliceArgPtr(arg ast.Expression) (string, error) {
 	if ident, ok := arg.(*ast.Identifier); ok {
 		if reg, ok := g.locals[ident.Value]; ok {
-			return reg
+			return reg, nil
 		}
 	}
-	reg, _, err := g.emitExpr(arg)
-	if err != nil || reg == "" {
-		// Best-effort: a zero/null pointer keeps IR legal.
-		return "null"
+	reg, typ, err := g.emitExpr(arg)
+	if err != nil {
+		return "", err
 	}
-	return reg
+	if typ != "{ ptr, i64, i64 }" {
+		return "", fmt.Errorf("jsonutil: expected an array, got %s", typ)
+	}
+	slot := g.tmp()
+	g.line(fmt.Sprintf("  %s = alloca %s, align 8", slot, typ))
+	g.line(fmt.Sprintf("  store %s %s, ptr %s", typ, reg, slot))
+	return slot, nil
 }
 
 func (g *Generator) emitJsonArrayGetStringBody() {
@@ -656,9 +663,9 @@ func (g *Generator) emitJsonArrayGetStringBody() {
 	g.line(fmt.Sprintf("  %s = getelementptr inbounds { ptr, i64, i64 }, ptr %%arr, i32 0, i32 1", lenLoc))
 	lenVal := g.tmp()
 	g.line(fmt.Sprintf("  %s = load i64, ptr %s", lenVal, lenLoc))
-	// if i >= len → return empty
+	// Unsigned comparison also rejects negative indices.
 	inRange := g.tmp()
-	g.line(fmt.Sprintf("  %s = icmp slt i64 %%i, %s", inRange, lenVal))
+	g.line(fmt.Sprintf("  %s = icmp ult i64 %%i, %s", inRange, lenVal))
 	getLbl := g.label()
 	emptyLbl := g.label()
 	g.line(fmt.Sprintf("  br i1 %s, label %%%s, label %%%s", inRange, getLbl, emptyLbl))

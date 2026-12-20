@@ -106,8 +106,7 @@ func (v *Validator) Email(field, value string) *Validator {
 	if value == "" {
 		return v
 	}
-	emailRegex := regexp.MustCompile(`^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$`)
-	if !emailRegex.MatchString(value) {
+	if !IsEmail(value) {
 		v.addError(field, "must be a valid email address")
 	}
 	return v
@@ -234,8 +233,7 @@ func (v *Validator) Alpha(field, value string) *Validator {
 	if value == "" {
 		return v
 	}
-	alphaRegex := regexp.MustCompile(`^[a-zA-Z]+$`)
-	if !alphaRegex.MatchString(value) {
+	if !IsAlpha(value) {
 		v.addError(field, "must contain only letters")
 	}
 	return v
@@ -246,8 +244,7 @@ func (v *Validator) AlphaNumeric(field, value string) *Validator {
 	if value == "" {
 		return v
 	}
-	alphaNumRegex := regexp.MustCompile(`^[a-zA-Z0-9]+$`)
-	if !alphaNumRegex.MatchString(value) {
+	if !IsAlphaNumeric(value) {
 		v.addError(field, "must contain only letters and numbers")
 	}
 	return v
@@ -258,20 +255,20 @@ func (v *Validator) URL(field, value string) *Validator {
 	if value == "" {
 		return v
 	}
-	urlRegex := regexp.MustCompile(`^https?://[^\s/$.?#].[^\s]*$`)
-	if !urlRegex.MatchString(value) {
+	if !IsURL(value) {
 		v.addError(field, "must be a valid URL")
 	}
 	return v
 }
+
+var uuidPattern = fixedPattern(`^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$`)
 
 // UUID validates UUID format
 func (v *Validator) UUID(field, value string) *Validator {
 	if value == "" {
 		return v
 	}
-	uuidRegex := regexp.MustCompile(`^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$`)
-	if !uuidRegex.MatchString(value) {
+	if !uuidPattern().MatchString(value) {
 		v.addError(field, "must be a valid UUID")
 	}
 	return v

@@ -2815,7 +2815,7 @@ begin
   append(StdIrLines, '  %t1909 = getelementptr inbounds [1 x i8], ptr @kstr.json.10, i64 0, i64 0');
   append(StdIrLines, '  %t1910 = getelementptr inbounds { ptr, i64, i64 }, ptr %arr, i32 0, i32 1');
   append(StdIrLines, '  %t1911 = load i64, ptr %t1910');
-  append(StdIrLines, '  %t1912 = icmp slt i64 %i, %t1911');
+  append(StdIrLines, '  %t1912 = icmp ult i64 %i, %t1911');
   append(StdIrLines, '  br i1 %t1912, label %lbl298, label %lbl299');
   append(StdIrLines, 'lbl299:');
   append(StdIrLines, '  ret ptr %t1909');

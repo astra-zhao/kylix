@@ -2,13 +2,15 @@
 
 [![Official Site](https://img.shields.io/badge/official-kylix.top-4f6ef7.svg)](https://kylix.top)
 [![English](https://img.shields.io/badge/lang-English-blue.svg)](README.md)
-[![版本](https://img.shields.io/badge/version-0.18.0-blue.svg)](CHANGELOG.md)
+[![版本](https://img.shields.io/badge/version-0.19.0-blue.svg)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](#许可证)
 [![自举](https://img.shields.io/badge/self--hosting-100%25-brightgreen.svg)](ROADMAP.md)
 
 Kylix 是 Pascal 语言的现代化重构,设计为编译到 Go,或经 LLVM 后端编译为原生二进制。它将 Pascal 的清晰简洁与现代语言特性结合,并提供完整的 IDE 工具链和编辑器集成。
 
 > 🌐 **官网**: [https://kylix.top](https://kylix.top) — 交互式文档、实时示例和完整功能展示。
+>
+> **[v0.19.0](docs/v0.19.0.md)** 优化词法分析、固定正则和 JSON 读取，补齐 Go 与 LLVM 的 JSON 数组访问。 [下载 v0.19.0](https://github.com/astra-zhao/kylix/releases/tag/v0.19.0)。
 >
 > **[v0.18.0](docs/v0.18.0.md)** 新增独立移动端库、上下文补全和源码断点。[下载 v0.18.0](https://github.com/astra-zhao/kylix/releases/tag/v0.18.0)。
 >
@@ -121,7 +123,7 @@ Kylix 是 Pascal 语言的现代化重构,设计为编译到 Go,或经 LLVM 后�
 
 ### 方式一：下载预编译二进制（GitHub Release）
 
-v0.18.0 发布包包含以下文件。
+v0.19.0 发布包包含以下文件。
 
 | 资产 | 内容 |
 |---|---|
@@ -134,7 +136,7 @@ v0.18.0 发布包包含以下文件。
 **Linux / macOS**（选择对应平台资产）：
 
 ```bash
-gh release download v0.18.0 -R astra-zhao/kylix -p 'kylix-linux-amd64'    # 或到 Releases 页面下载
+gh release download v0.19.0 -R astra-zhao/kylix -p 'kylix-linux-amd64'    # 或到 Releases 页面下载
 mv kylix-linux-amd64 kylix && chmod +x kylix
 sudo mv kylix /usr/local/bin/    # 或任意 PATH 目录
 kylix doctor                     # 诊断 go / llc / clang / opt / sqlite3 / curl / openssl
@@ -1100,7 +1102,7 @@ Kylix LSP 支持任何带 LSP 客户端的编辑器:
 
 ## 路线图
 
-当前源码版本为 `0.18.0`。`kylix mobile doctor / check / serve / build` 驱动背单词示例 `apps/vocab`；设了 `ANDROID_NDK_HOME` 就不会改用 `ANDROID_NDK_ROOT`。零基础步骤在 [MOBILE_TUTORIAL_CN.md](docs/MOBILE_TUTORIAL_CN.md)。Android / iOS 示例壳仍共用 `apps/shared/mobilecore.klx`，对接 KylixAdmin 的 JSON 路由（[多端指南](docs/MOBILE_APPS.md)）。CI 检查 Android `.so`、iOS `.a`、vocab 的 mobile 命令，以及 LLVM `wasm32-unknown-wasi`（`--target wasi/wasm32`，[WASI 指南](docs/WASI.md)）。AES/PBKDF2 与 httpclient 在 android/ios 上仍不可用。模拟器与真机点击仍是手工步骤。下一站：**1.0.0**。完整路线图见 [ROADMAP.md](ROADMAP.md)。
+当前源码版本为 `0.19.0`。`kylix mobile doctor / check / serve / build` 驱动背单词示例 `apps/vocab`；设了 `ANDROID_NDK_HOME` 就不会改用 `ANDROID_NDK_ROOT`。零基础步骤在 [MOBILE_TUTORIAL_CN.md](docs/MOBILE_TUTORIAL_CN.md)。Android / iOS 示例壳仍共用 `apps/shared/mobilecore.klx`，对接 KylixAdmin 的 JSON 路由（[多端指南](docs/MOBILE_APPS.md)）。CI 检查 Android `.so`、iOS `.a`、vocab 的 mobile 命令，以及 LLVM `wasm32-unknown-wasi`（`--target wasi/wasm32`，[WASI 指南](docs/WASI.md)）。AES/PBKDF2 与 httpclient 在 android/ios 上仍不可用。模拟器与真机点击仍是手工步骤。下一站：**1.0.0**。完整路线图见 [ROADMAP.md](ROADMAP.md)。
 
 ## 跨平台编译
 
@@ -1256,6 +1258,7 @@ Android 与 iOS 四行是 LLVM triple（`--backend=llvm`，见 `pkg/llvmgen/comp
 
 | 版本 | 亮点 |
 |------|------|
+| v0.19.0 | 词法分析和标准库性能优化，JSON 数组访问 |
 | v0.18.0 | 独立移动端库、上下文补全、源码断点及模拟器测试 |
 | v0.17.0 | 编译器诊断、标准库符号解析、自举退出码与 LLVM 链接 |
 | v0.16.0 | `kylix mobile` doctor/check/serve/build（`apps/vocab`）；指错的 `ANDROID_NDK_HOME` 不回落到 `ANDROID_NDK_ROOT`；非 macOS 的 iOS 目标在写出 `.a` 之前失败；CI 覆盖 vocab 的 doctor/check、两种 Android ABI，以及 vocab 模拟器 `.a`；零基础教程按这些命令重写 |

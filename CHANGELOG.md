@@ -12,6 +12,14 @@ All notable changes to the Kylix compiler are documented in this file.
 - 编译器 CLI 版本 `kylix --version` 同步为 `v0.6.8`。
 - **不受影响**：插件/扩展产物版本（jetbrains-plugin `0.1.0`、vscode-ext）、Go 依赖版本（`golang.org/x/crypto v0.53.0` 等）、SDK/工具版本（IC 2024.3、Kotlin 2.1.20）。
 
+## v0.19.0 — 性能与标准库（2026-12-20）
+
+- 词法分析复用单字符标点和运算符字面量。Go 后端从文件、HTTP GET 和 POST 响应直接解码 JSON 字节。
+- Go 补齐 `JsonArrayLen` 和 `JsonArrayGetString`。LLVM 修复直接传入 JsonGetArray 的参数类型和负索引越界读取，自举标准库同步负索引检查。
+- CI 增加 Go 与 LLVM 数组输出对照、词法分析及标准库分配量检查。
+
+- Go 标准库内置正则和 Validator 按需复用固定表达式，保留动态表达式的处理方式。新增并发测试和[微基准对照](docs/v0.19.0.md)。
+
 ## v0.18.0 — 移动端库与开发工具（2026-12-17）
 
 - `kylix mobile new` 创建独立的 C ABI 库项目。`check` 与 `build` 读取 `mobile.json`，支持本机、Android 和 iOS 目标。原背单词示例保留。

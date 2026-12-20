@@ -57,6 +57,9 @@ func TestHttp_PostJSON(t *testing.T) {
 	}))
 	defer srv.Close()
 
+	if got, err := HttpGetJSON(srv.URL); err != nil || got["echo"] != "ok" {
+		t.Fatalf("HttpGetJSON = %v, %v", got, err)
+	}
 	m, err := HttpPostJSON(srv.URL, `{"x":1}`)
 	if err != nil {
 		t.Fatalf("HttpPostJSON failed: %v", err)

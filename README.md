@@ -2,13 +2,15 @@
 
 [![Official Site](https://img.shields.io/badge/official-kylix.top-4f6ef7.svg)](https://kylix.top)
 [![中文文档](https://img.shields.io/badge/lang-中文-red.svg)](README_CN.md)
-[![Version](https://img.shields.io/badge/version-0.18.0-blue.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.19.0-blue.svg)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](#license)
 [![Self-Hosting](https://img.shields.io/badge/self--hosting-100%25-brightgreen.svg)](ROADMAP.md)
 
 Kylix is a modern reimagining of Pascal, designed to compile to Go or to native binaries via the LLVM backend. It combines the clarity and simplicity of Pascal with modern language features, and ships with a full IDE toolchain and editor integrations.
 
 > 🌐 **Official Website**: [https://kylix.top](https://kylix.top) — interactive docs, live examples, and the full feature showcase.
+>
+> **[v0.19.0](docs/v0.19.0.md)** reduces allocations in the lexer, fixed regex checks and JSON reads, and aligns JSON array access on Go and LLVM. [Download v0.19.0](https://github.com/astra-zhao/kylix/releases/tag/v0.19.0).
 >
 > **[v0.18.0](docs/v0.18.0.md)** adds standalone mobile libraries, context-aware completion and source breakpoints. [Download v0.18.0](https://github.com/astra-zhao/kylix/releases/tag/v0.18.0).
 >
@@ -123,7 +125,7 @@ Kylix is a modern reimagining of Pascal, designed to compile to Go or to native 
 
 ### Option 1: Download a prebuilt binary (GitHub Release)
 
-The v0.18.0 release includes the following files.
+The v0.19.0 release includes the following files.
 
 | Asset | What it is |
 |---|---|
@@ -136,7 +138,7 @@ The v0.18.0 release includes the following files.
 **Linux / macOS** (pick the asset matching your platform):
 
 ```bash
-gh release download v0.18.0 -R astra-zhao/kylix -p 'kylix-linux-amd64'    # or from the Releases page
+gh release download v0.19.0 -R astra-zhao/kylix -p 'kylix-linux-amd64'    # or from the Releases page
 mv kylix-linux-amd64 kylix && chmod +x kylix
 sudo mv kylix /usr/local/bin/    # or any directory on PATH
 kylix doctor                     # verify go / llc / clang / opt / sqlite3 / curl / openssl
@@ -1109,7 +1111,7 @@ Kylix LSP supports any editor with LSP client:
 
 ## Roadmap
 
-Builds from this tree report `0.18.0`. `kylix mobile doctor / check / serve / build` drives the flashcard example (`apps/vocab`); a pinned `ANDROID_NDK_HOME` is not replaced by `ANDROID_NDK_ROOT`. Beginner steps are in [docs/MOBILE_TUTORIAL_CN.md](docs/MOBILE_TUTORIAL_CN.md). Android and iOS sample shells still share `apps/shared/mobilecore.klx` and talk to KylixAdmin JSON routes ([mobile guide](docs/MOBILE_APPS.md)). CI gates Android `.so` and iOS `.a` artifacts, the vocab mobile commands, and LLVM `wasm32-unknown-wasi` (`--target wasi/wasm32`, [WASI guide](docs/WASI.md)). AES/PBKDF2 and httpclient stay unavailable on android/ios. Simulator and device taps are still manual. Next: **1.0.0**. The full roadmap lives in [ROADMAP.md](ROADMAP.md).
+Builds from this tree report `0.19.0`. `kylix mobile doctor / check / serve / build` drives the flashcard example (`apps/vocab`); a pinned `ANDROID_NDK_HOME` is not replaced by `ANDROID_NDK_ROOT`. Beginner steps are in [docs/MOBILE_TUTORIAL_CN.md](docs/MOBILE_TUTORIAL_CN.md). Android and iOS sample shells still share `apps/shared/mobilecore.klx` and talk to KylixAdmin JSON routes ([mobile guide](docs/MOBILE_APPS.md)). CI gates Android `.so` and iOS `.a` artifacts, the vocab mobile commands, and LLVM `wasm32-unknown-wasi` (`--target wasi/wasm32`, [WASI guide](docs/WASI.md)). AES/PBKDF2 and httpclient stay unavailable on android/ios. Simulator and device taps are still manual. Next: **1.0.0**. The full roadmap lives in [ROADMAP.md](ROADMAP.md).
 
 ## Cross-Platform Compilation
 
@@ -1265,6 +1267,7 @@ Recent releases (see [CHANGELOG.md](CHANGELOG.md) for the full history):
 
 | Version | Highlights |
 |---------|------------|
+| v0.19.0 | Lexer and standard library performance, JSON array access |
 | v0.18.0 | Standalone mobile libraries, contextual completion, source breakpoints and emulator tests |
 | v0.17.0 | Compiler diagnostics, standard library lookup, bootstrap exit codes and LLVM linking |
 | v0.16.0 | `kylix mobile` doctor/check/serve/build for `apps/vocab`; a wrong `ANDROID_NDK_HOME` does not fall through to `ANDROID_NDK_ROOT`; iOS targets on a non-macOS host fail before writing a `.a`; CI covers vocab doctor/check, both Android ABIs, and a vocab simulator `.a`; beginner tutorial rewritten around the commands |

@@ -139,11 +139,16 @@ func ReadFile(path string) (string, error) {
 	if c, ok := EmbeddedFile(path); ok {
 		return c, nil
 	}
+	data, err := readDiskBytes(path)
+	return string(data), err
+}
+
+func readDiskBytes(path string) ([]byte, error) {
 	data, err := os.ReadFile(path)
 	if err != nil {
-		return "", fmt.Errorf("ReadFile: %w", err)
+		return nil, fmt.Errorf("ReadFile: %w", err)
 	}
-	return string(data), nil
+	return data, nil
 }
 
 // WriteFile writes string content to a file

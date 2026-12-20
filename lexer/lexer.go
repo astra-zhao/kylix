@@ -69,28 +69,28 @@ func (l *Lexer) NextToken() token.Token {
 			l.readChar()
 			tok = l.newToken(token.FAT_ARROW, "=>")
 		} else {
-			tok = l.newToken(token.ASSIGN, string(l.ch))
+			tok = l.newToken(token.ASSIGN, "=")
 		}
 	case '+':
-		tok = l.newToken(token.PLUS, string(l.ch))
+		tok = l.newToken(token.PLUS, "+")
 	case '-':
 		if l.peekChar() == '>' {
 			l.readChar()
 			tok = l.newToken(token.ARROW, "->")
 		} else {
-			tok = l.newToken(token.MINUS, string(l.ch))
+			tok = l.newToken(token.MINUS, "-")
 		}
 	case '!':
 		if l.peekChar() == '=' {
 			l.readChar()
 			tok = l.newToken(token.NOT_EQ, "!=")
 		} else {
-			tok = l.newToken(token.BANG, string(l.ch))
+			tok = l.newToken(token.BANG, "!")
 		}
 	case '*':
-		tok = l.newToken(token.ASTERISK, string(l.ch))
+		tok = l.newToken(token.ASTERISK, "*")
 	case '/':
-		tok = l.newToken(token.SLASH, string(l.ch))
+		tok = l.newToken(token.SLASH, "/")
 	case '<':
 		if l.peekChar() == '=' {
 			l.readChar()
@@ -99,45 +99,45 @@ func (l *Lexer) NextToken() token.Token {
 			l.readChar()
 			tok = l.newToken(token.NOT_EQ, "<>")
 		} else {
-			tok = l.newToken(token.LT, string(l.ch))
+			tok = l.newToken(token.LT, "<")
 		}
 	case '>':
 		if l.peekChar() == '=' {
 			l.readChar()
 			tok = l.newToken(token.GT_EQ, ">=")
 		} else {
-			tok = l.newToken(token.GT, string(l.ch))
+			tok = l.newToken(token.GT, ">")
 		}
 	case ':':
 		if l.peekChar() == '=' {
 			l.readChar()
 			tok = l.newToken(token.ASSIGN_OP, ":=")
 		} else {
-			tok = l.newToken(token.COLON, string(l.ch))
+			tok = l.newToken(token.COLON, ":")
 		}
 	case ';':
-		tok = l.newToken(token.SEMICOLON, string(l.ch))
+		tok = l.newToken(token.SEMICOLON, ";")
 	case ',':
-		tok = l.newToken(token.COMMA, string(l.ch))
+		tok = l.newToken(token.COMMA, ",")
 	case '.':
 		if l.peekChar() == '.' {
 			l.readChar()
 			tok = l.newToken(token.DOTDOT, "..")
 		} else {
-			tok = l.newToken(token.DOT, string(l.ch))
+			tok = l.newToken(token.DOT, ".")
 		}
 	case '(':
-		tok = l.newToken(token.LPAREN, string(l.ch))
+		tok = l.newToken(token.LPAREN, "(")
 	case ')':
-		tok = l.newToken(token.RPAREN, string(l.ch))
+		tok = l.newToken(token.RPAREN, ")")
 	case '{':
-		tok = l.newToken(token.LBRACE, string(l.ch))
+		tok = l.newToken(token.LBRACE, "{")
 	case '}':
-		tok = l.newToken(token.RBRACE, string(l.ch))
+		tok = l.newToken(token.RBRACE, "}")
 	case '[':
-		tok = l.newToken(token.LBRACKET, string(l.ch))
+		tok = l.newToken(token.LBRACKET, "[")
 	case ']':
-		tok = l.newToken(token.RBRACKET, string(l.ch))
+		tok = l.newToken(token.RBRACKET, "]")
 	case '\'', '"':
 		return l.readQuoted(tok, false)
 	case '$':

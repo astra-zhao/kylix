@@ -14,6 +14,8 @@ function JsonGetFloat(m: map[String]Variant; key: String): Real;
 function JsonGetBool(m: map[String]Variant; key: String): Boolean;
 function JsonGetMap(m: map[String]Variant; key: String): map[String]Variant;
 function JsonGetArray(m: map[String]Variant; key: String): array of Variant;
+function JsonArrayLen(items: array of Variant): Integer;
+function JsonArrayGetString(items: array of Variant; index: Integer): String;
 function JsonHasKey(m: map[String]Variant; key: String): Boolean;
 
 // Validation
